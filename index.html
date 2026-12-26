@@ -148,6 +148,7 @@ body.navopen nav.side{transform:none}.top .menu{display:inline-flex}}
     <form id="searchForm" role="search"><input id="q" type="search" placeholder="Search accounts, contacts, NTN / CR, email, phone, ENQ number" aria-label="Search"><button class="btn s" type="submit">Search</button></form>
     <div class="claude"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
   </div>
+  <div id="demoBar" hidden style="background:var(--goldsoft);border-bottom:1px solid var(--gold);padding:10px clamp(16px,3vw,32px);font-size:14px" class="row sp"><span><b>Demo version.</b> Sample data, saved only in this browser. Nothing here reaches OLIVE TS staff.</span><span class="row"><label for="demoMe" style="margin:0;font-weight:600">Viewing as</label><select id="demoMe" style="width:auto;min-height:36px;padding:4px 8px"></select><button class="btn g s" id="demoReset" type="button">Reset demo data</button></span></div>
   <div id="view"><div class="loading">Loading the CRM…</div></div>
 </main>
 </div>
@@ -456,7 +457,7 @@ function newEnq(){
    <div><label for="n_rcv">Received on</label><input id="n_rcv" type="date" value="${esc(d.rcv||today())}"></div>
    ${isMgr()?`<div><label for="n_owner">Enquiry Owner</label><select id="n_owner">${opts([['','Assign automatically']])}${peopleOpts(d.owner)}</select></div>`:''}
    <div class="full"><label class="check"><input type="checkbox" id="n_conf" ${d.conf?'checked':''}> Confidential: visible only to named users and executives</label></div>
-   <div class="full"><label for="n_files">RFQ, drawings and scope documents</label><input id="n_files" type="file" multiple ${S.assets?'':'disabled'}><div class="small muted">${S.assets?'Files upload when you save.':'Uploads need Contributor access or higher on this page.'}</div></div>
+   <div class="full"><label for="n_files">RFQ, drawings and scope documents</label><input id="n_files" type="file" multiple ${S.assets?'':'disabled'}><div class="small muted">${S.assets?'Files upload when you save.':S.demo?'File uploads are off in the demo version.':'Uploads need Contributor access or higher on this page.'}</div></div>
   </div></fieldset>
   <div id="dupBox"></div>
   <div class="row"><button class="btn" type="submit" id="saveNew">Check duplicates and save</button><button class="btn g" type="button" data-a="clearDraft">Clear form</button><span class="small muted">Saving locks the customer to the owner.</span></div>
@@ -1117,6 +1118,7 @@ async function exportCsv(k){
   if(k==='leads'){H=['Lead','Captured','Captured by','Where','Company','Contact','Phone','Email','Need','Service line','Priority','Owner','Next follow-up','Days overdue','Follow-ups','Status','Enquiry','Closure reason'];R=[...S.lead.values()].filter(leadSee).sort((a,b)=>b.capturedAt-a.capturedAt).map(l=>[l.no,fmtD(l.capturedAt),nm(l.capturedBy),l.place,l.company,l.contact,l.phone,l.email,l.need,l.serviceLine,l.priority,nm(l.owner),l.nextDate,Math.max(0,lOver(l)||0),(l.followups||[]).length,l.status,l.enquiryNo||'',l.drop?.reason||''])}
   if(k==='audit'){H=['When','Record','Who','Action','Detail'];R=auditRows().map(r=>[fmtDT(r.at),r.ref,r.by==='system'?'System':nm(r.by),r.action,r.detail])}
   const csv='﻿'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n');const fn=`olive-crm-${k}-${today()}.csv`;
+  if(S.demo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return}
   if(S.dl){try{await S.dl.save({filename:fn,data:csv});return}catch(err){if(err?.name==='AbortError'||/declin|cancel/i.test(err?.message||''))return}}
   try{await navigator.clipboard.writeText(csv);toast('Copied as CSV. Paste into Excel.')}catch{toast('Export is not available in this view.')}
 }
@@ -1154,16 +1156,87 @@ document.addEventListener('change',async ev=>{
 document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pend&&!dlg.open&&!$('#view').contains(document.activeElement))render(true)},50)});
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#e-')&&render.lastId!==location.hash){S.tab.e='timeline'}render.lastId=location.hash;closeDlg&&dlg.open&&closeDlg();render(true);window.scrollTo(0,0)});
 
+/* ---------- demo mode: runs only outside claude.ai (e.g. GitHub Pages); data stays in this browser ---------- */
+const DEMO_KEY='olive-crm-demo-v1',DEMO_ME='olive-crm-demo-me';
+const DEMO_PEOPLE=[['u-ceo','Demo CEO','ceo'],['u-evp','Demo EVP Technical Services','evp'],['u-bdm','Demo BD manager','bdm'],['u-am1','Demo account manager A','owner'],['u-am2','Demo BD engineer B','owner'],['u-prp','Demo proposal manager','proposal'],['u-tec','Demo discipline lead','tech']];
+function localDb(){
+  let store;try{store=JSON.parse(localStorage.getItem(DEMO_KEY)||'null')}catch{store=null}
+  if(!store){store=demoSeed();try{localStorage.setItem(DEMO_KEY,JSON.stringify(store))}catch{}}
+  const subs=[];const save=()=>{try{localStorage.setItem(DEMO_KEY,JSON.stringify(store))}catch{}};const emit=()=>subs.forEach(f=>f());
+  const meta={fromCache:false,hasPendingWrites:false};
+  const snap=(id,d)=>({id,exists:!!d,data:()=>d,metadata:meta});
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const merge=(a,b)=>{const o={...a};for(const[k,v]of Object.entries(b)){o[k]=v&&typeof v==='object'&&!Array.isArray(v)&&o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])?merge(o[k],v):v}return o};
+  const doc=p=>({path:p,id:p.split('/').pop(),get:async()=>snap(p.split('/').pop(),store[p]),
+    set:async d=>{store[p]=clone(d);save();emit()},
+    update:async d=>{if(!store[p])throw{code:'invalid_argument',message:'Record not found'};store[p]=merge(store[p],clone(d));save();emit()},
+    acquire:async()=>({acquired:true})});
+  const collection=p=>({path:p,doc:id=>doc(p+'/'+(id||rid())),onSnapshot:next=>{const pre=p+'/';const f=()=>{const docs=Object.keys(store).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(k=>snap(k.slice(pre.length),store[k]));next({docs,size:docs.length,empty:!docs.length,metadata:meta,docChanges:()=>[]})};subs.push(f);setTimeout(f,0);return()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}}});
+  addEventListener('storage',e=>{if(e.key===DEMO_KEY){try{store=JSON.parse(e.newValue||'{}')}catch{}emit()}});
+  return{doc,collection,reset:()=>{store=demoSeed();save();emit()}};
+}
+function startDemo(){
+  S.demo=true;S.canWrite=true;S.admin=true;S.owner=false;
+  const people=Object.fromEntries(DEMO_PEOPLE.map(([id,name])=>[id,name]));
+  for(const[id,name]of DEMO_PEOPLE)S.names[id]=name;
+  let me='u-bdm';try{me=localStorage.getItem(DEMO_ME)||me}catch{}if(!people[me])me='u-bdm';S.me=me;
+  const user={profiles:async ids=>Object.fromEntries(ids.map(i=>[i,{name:people[i]||''}])),search:async q=>DEMO_PEOPLE.filter(([,n])=>n.toLowerCase().includes(String(q||'').toLowerCase())).map(([id,name])=>({id,name}))};
+  const db=localDb();
+  const bar=$('#demoBar'),sel=$('#demoMe');bar.hidden=false;
+  sel.innerHTML=DEMO_PEOPLE.map(([id,n,r])=>`<option value="${id}"${id===me?' selected':''}>${esc(n)} (${esc(ROLES[r])})</option>`).join('');
+  sel.addEventListener('change',()=>{S.me=sel.value;try{localStorage.setItem(DEMO_ME,S.me)}catch{}S.tab={};render(true);toast('Now viewing as '+S.names[S.me])});
+  $('#demoReset').addEventListener('click',()=>ask('Reset the demo to its sample data? Everything you added in this browser is removed.',()=>{db.reset();S.draft={};S.cap=null;location.hash='#home';toast('Demo data reset')},'Reset'));
+  return{db,user};
+}
+function demoSeed(){
+  const t=Date.now(),y=new Date().getFullYear(),st={};
+  const ds=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const au=(at,by,action,detail)=>({at,by,action,detail:detail||''});
+  const A=(id,o)=>st['accounts/'+id]={id,keyAccount:false,accountManager:'',confidential:false,allowed:[],createdAt:t-60*DAY,createdBy:'u-bdm',audit:[au(t-60*DAY,'u-bdm','Account created','Sample data')],...o};
+  A('a1',{name:'Indus Fertilizer Company',site:'Plant 2',ntn:'1234567-8',sector:'Fertilizer',country:'Pakistan',region:'Punjab',domain:'indusfert.example',keyAccount:true,accountManager:'u-am1'});
+  A('a2',{name:'Coastal Refinery Ltd',site:'Karachi refinery',ntn:'7654321-0',sector:'Refinery',country:'Pakistan',region:'Sindh',domain:'coastalref.example'});
+  A('a3',{name:'Gulf Petrochemical Co',site:'Jubail complex',ntn:'CR 2050000000',sector:'Petrochemical',country:'KSA',region:'Eastern Province',domain:'gulfpetchem.example'});
+  A('a4',{name:'Thar Power Generation',site:'Block II plant',ntn:'5550001-2',sector:'Power',country:'Pakistan',region:'Sindh',domain:'tharpower.example'});
+  const C=(id,o)=>st['contacts/'+id]={id,primary:true,active:true,createdAt:t-60*DAY,createdBy:'u-bdm',...o};
+  C('c1',{accountId:'a1',name:'Imran Qureshi',designation:'GM Maintenance',department:'Maintenance',email:'imran@indusfert.example',mobile:'+92 300 5550101',role:'Decision maker'});
+  C('c2',{accountId:'a2',name:'Sana Malik',designation:'Procurement Manager',department:'Supply chain',email:'sana@coastalref.example',mobile:'+92 300 5550102',role:'Procurement'});
+  C('c3',{accountId:'a3',name:'Faisal Al-Harbi',designation:'Reliability Lead',department:'Reliability',email:'faisal@gulfpetchem.example',mobile:'+966 50 555 0103',role:'Technical'});
+  C('c4',{accountId:'a4',name:'Ahmed Raza',designation:'Plant Manager',department:'Operations',email:'ahmed@tharpower.example',mobile:'+92 300 5550104',role:'Decision maker'});
+  const E=(id,n,o)=>{const rc=o.receivedAt;st['enquiries/'+id]={id,no:`ENQ-${y}-${String(n).padStart(4,'0')}`,createdAt:rc,createdBy:o.owner,source:'Email',ref:'',region:'',confidential:false,allowed:[],tech:[],attachments:[],linkedPrev:[],siblings:[],currency:'PKR',decisionDate:'',
+    audit:[au(rc,o.owner,'Enquiry logged','Sample data'),au(rc,o.owner,'Lock created','Scope account + service line')],...o}};
+  E('e1',1,{accountId:'a1',pocId:'c1',serviceLine:'O&M',sector:'Fertilizer',region:'Punjab',description:'Three-year O&M support for the urea plant rotating equipment.',value:45e6,owner:'u-am1',status:'Qualifying',receivedAt:t-20*DAY,firstContactAt:t-19*DAY,qualAt:t-6*DAY,qual:{scope:true,budget:true,dm:true,timeline:false,capability:true,margin:'18',score:80},tech:['u-tec'],lock:{id:'k1',owner:'u-am1',start:t-20*DAY,lastActivity:t-4*DAY,active:true,extensions:[],transfers:[]}});
+  E('e2',2,{accountId:'a2',pocId:'c2',serviceLine:'Turnarounds and shutdowns',sector:'Refinery',region:'Sindh',description:'Manpower and supervision for the crude unit turnaround next spring.',value:18e6,owner:'u-am2',status:'In contact',receivedAt:t-26*DAY,firstContactAt:t-25*DAY,lock:{id:'k2',owner:'u-am2',start:t-26*DAY,lastActivity:t-23*DAY,active:true,extensions:[],transfers:[]}});
+  E('e3',3,{accountId:'a3',pocId:'c3',serviceLine:'APC / digital',sector:'Petrochemical',region:'Eastern Province',description:'Advanced process control for the cracker furnaces.',value:2.5e6,currency:'SAR',owner:'u-am1',status:'Bid decision pending',prevStatus:'Qualifying',receivedAt:t-30*DAY,firstContactAt:t-29*DAY,qualAt:t-10*DAY,qual:{scope:true,budget:true,dm:true,timeline:true,capability:true,margin:'22',score:100},bid:{decision:'Bid',tier:'ceo',status:'pending',requestedBy:'u-am1',at:t-3*DAY,note:'Strong fit with our APC references; KSA enquiry needs CEO approval.'},lock:{id:'k3',owner:'u-am1',start:t-30*DAY,lastActivity:t-3*DAY,active:true,extensions:[],transfers:[]}});
+  E('e4',4,{accountId:'a4',pocId:'c4',serviceLine:'Field services',sector:'Power',region:'Sindh',description:'Boiler inspection and repair crew during the annual outage.',value:32e6,owner:'u-am2',status:'Converted to proposal',prevStatus:'Bid decision pending',receivedAt:t-40*DAY,firstContactAt:t-38*DAY,qualAt:t-20*DAY,convertedAt:t-1*DAY,proposalId:'p1',proposalNo:`PRP-${y}-0001`,qual:{scope:true,budget:true,dm:true,timeline:true,capability:true,score:100},bid:{decision:'Bid',tier:'evp',status:'approved',requestedBy:'u-am2',at:t-5*DAY,by:'u-evp',decidedAt:t-2*DAY},handover:{status:'pending',at:t-1*DAY,note:'Customer wants the offer within two weeks.'},lock:{id:'k4',owner:'u-am2',start:t-40*DAY,lastActivity:t-1*DAY,active:true,extensions:[],transfers:[],phase:'opportunity'}});
+  E('e5',5,{accountId:'a2',pocId:'c2',serviceLine:'Field services',sector:'Refinery',region:'Sindh',description:'Heat exchanger cleaning, single unit.',value:6e6,owner:'u-am1',status:'Failed',prevStatus:'Qualifying',receivedAt:t-50*DAY,firstContactAt:t-48*DAY,failedAt:t-10*DAY,close:{status:'approved',reason:'Price',comment:'Customer chose a lower local quote.',by:'u-am1',at:t-12*DAY,reviewedBy:'u-bdm'},lock:{id:'k5',owner:'u-am1',start:t-50*DAY,lastActivity:t-12*DAY,active:false,released:t-10*DAY,releaseReason:'Closed as failed: Price',extensions:[],transfers:[]}});
+  const V=(id,o)=>st['activities/'+id]={id,attendees:'',next:'',location:'',actions:[],attachments:[],comments:[],at:o.date,...o};
+  V('v1',{enquiryId:'e1',accountId:'a1',type:'MoM',date:t-4*DAY,by:'u-am1',attendees:'Imran Qureshi, Demo account manager A, Demo discipline lead',summary:'Walked down the compressor house. Customer wants condition monitoring included in the O&M scope.',next:'Send a draft scope',actions:[{id:'x1',text:'Send draft O&M scope with condition monitoring',owner:'u-am1',due:ds(t+1*DAY),status:'open'},{id:'x2',text:'Share vibration data request list',owner:'u-tec',due:ds(t-2*DAY),status:'open'}]});
+  V('v2',{enquiryId:'e1',accountId:'a1',type:'Call',date:t-19*DAY,by:'u-am1',summary:'First call with the GM Maintenance to confirm the enquiry.'});
+  V('v3',{enquiryId:'e2',accountId:'a2',type:'Call',date:t-23*DAY,by:'u-am2',summary:'Procurement confirmed the turnaround window; waiting for the scope of work.',next:'Chase the scope of work'});
+  V('v4',{enquiryId:'e4',accountId:'a4',type:'Site visit',date:t-15*DAY,by:'u-am2',location:'Block II plant',summary:'Inspected boiler access and laydown area with the plant manager.'});
+  st['proposals/p1']={id:'p1',no:`PRP-${y}-0001`,enquiryId:'e4',enquiryNo:`ENQ-${y}-0004`,accountId:'a4',pocId:'c4',serviceLine:'Field services',value:32e6,currency:'PKR',owner:'u-am2',status:'Handover pending',createdAt:t-1*DAY,createdBy:'u-am2'};
+  const L=(id,n,o)=>st['leads/'+id]={id,no:`LEAD-${y}-${String(n).padStart(4,'0')}`,visitId:'vis1',withWho:'',designation:'',email:'',serviceLine:'',value:0,followups:[],attachments:[],accountId:'',status:'New',priority:'Warm',
+    audit:[au(o.capturedAt,o.capturedBy,'Lead captured',o.place+' · '+o.visitDate),...(o.owner!==o.capturedBy?[au(o.capturedAt,o.capturedBy,'Passed for follow-up','')]:[])],...o};
+  L('l1',1,{place:'Northern Cement Works, Kohat site',visitDate:ds(t-9*DAY),source:'Site visit',company:'Northern Cement Works',contact:'Bilal Ahmed',designation:'Maintenance Manager',phone:'+92 300 5550201',need:'Vibration monitoring for the kiln fans.',priority:'Hot',value:8e6,nextDate:ds(t-4*DAY),owner:'u-am2',capturedBy:'u-am1',capturedAt:t-9*DAY});
+  L('l2',2,{place:'Northern Cement Works, Kohat site',visitDate:ds(t-9*DAY),source:'Site visit',company:'Coastal Refinery Ltd',contact:'Usman Tariq',phone:'+92 300 5550202',need:'Met their reliability engineer at the site: interested in a turnaround planning review.',serviceLine:'Turnarounds and shutdowns',owner:'u-am1',capturedBy:'u-am1',capturedAt:t-9*DAY,status:'Following up',firstFollowAt:t-6*DAY,nextDate:ds(t),followups:[{type:'Call',date:t-6*DAY,note:'He will send the shutdown calendar.',next:ds(t),by:'u-am1',at:t-6*DAY}]});
+  L('l3',3,{visitId:'vis2',place:'Energy exhibition, Lahore',visitDate:ds(t-2*DAY),source:'Exhibition / event',company:'Sindh Solar Park',contact:'Hina Shah',email:'hina@sindhsolar.example',need:'O&M contract for a 50 MW solar plant.',serviceLine:'Renewables',priority:'Warm',nextDate:ds(t+3*DAY),owner:'u-am2',capturedBy:'u-bdm',capturedAt:t-2*DAY});
+  st['counters/ENQ']={['y'+y]:5};st['counters/PRP']={['y'+y]:1};st['counters/LEAD']={['y'+y]:3};
+  st['config/roles']={members:Object.fromEntries(DEMO_PEOPLE.map(([id,,role])=>[id,{role,segments:[]}])),audit:[]};
+  return st;
+}
+
 /* ---------- boot ---------- */
 async function start(saved){
   if(saved?.draft)S.draft=saved.draft;
   if(saved?.cap)S.cap=saved.cap;
   self.claude?.hot?.snapshot?.(()=>({draft:(location.hash==='#new'&&readNew(),S.draft),cap:(location.hash==='#capture'&&readCap(),S.cap)}));
-  const C=self.claude;if(!C?.use){S.err='The shared database is not available here';render(true);return}
-  const[db,user,assets,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('assets').catch(()=>null),C.use('downloads').catch(()=>null)]);
-  if(!db){S.err='Sign in to use the CRM';render(true);return}
+  const C=self.claude;let db,user,assets=null,dl=null;
+  if(!C?.use){({db,user}=startDemo())}
+  else{[db,user,assets,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('assets').catch(()=>null),C.use('downloads').catch(()=>null)]);
+    if(!db){S.err='Sign in to use the CRM';render(true);return}}
   Object.assign(S,{db,user,assets,dl});
-  if(user){S.me=await user.id();S.owner=!!(await user.isOwner());S.admin=!!(await user.canEdit());const w=await user.can?.('data.write');S.canWrite=w!==false;if(S.owner)S.ownerId=S.me;
+  if(S.demo){}
+  else if(user){S.me=await user.id();S.owner=!!(await user.isOwner());S.admin=!!(await user.canEdit());const w=await user.can?.('data.write');S.canWrite=w!==false;if(S.owner)S.ownerId=S.me;
     try{const p=await user.me();if(p?.name)S.names[S.me]=p.name}catch{}}
   const timer=setTimeout(()=>{if(!ready()){S.err='The database cannot be reached yet. It may be out of date.';render(true)}},10000);
   const sub=(path,key,fn)=>db.collection(path).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.loaded.add(key);if(ready()){clearTimeout(timer);if(S.err.startsWith('The database'))S.err=''}schedule()},err=>{console.error(path,err);S.loaded.add(key);S.err=err.code==='revoked'?'Access to the database ended':'';schedule()});
