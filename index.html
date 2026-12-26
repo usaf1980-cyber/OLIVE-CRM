@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLIVE TS enquiry CRM</title>
+<meta name="claude:search" content="A shared CRM workspace for capturing leads from site and office visits, chasing each one with follow-up dates and reminders, logging customer enquiries, locking each customer to one owner and recording every call, meeting and site visit until the enquiry becomes a proposal or is closed. Users run a duplicate check, qualify enquiries, request bid decisions, hand over to a proposal team and read registers, funnels and an executive dashboard. Olive green and gold business app with a sidebar, timelines and lock timers. Also called a sales pipeline, lead tracker or enquiry register.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcf8,#11160b);--panel:light-dark(#fff,#1a2111);--ink:light-dark(#1b2016,#eef2e6);--muted:light-dark(#545c4c,#a9b39b);
+--line:light-dark(#d9dfd0,#2f3a22);--olive:light-dark(#3e5622,#9fbf6a);--deep:#1f2a12;--deep2:#2c3c19;--gold:#d9a92e;--goldsoft:light-dark(#fbf1d6,#3a2f10);
+--soft:light-dark(#f0f4e8,#222b17);--danger:light-dark(#a3261b,#ff8a7a);--ok:light-dark(#2f7a32,#8fd18f);--warn:light-dark(#8a5d00,#f0c35a);
+--font:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:clip}
+a{color:var(--olive)}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.08;margin:0 0 6px;font-weight:650;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2;margin:0 0 10px}
+h3{font-size:16px;margin:0 0 8px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:44px}
+textarea{min-height:88px;resize:vertical}
+input[type=checkbox],input[type=radio]{width:20px;min-height:20px;height:20px;accent-color:var(--olive)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+.req::after{content:" *";color:var(--danger)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--olive);background:var(--olive);color:light-dark(#fff,#11160b);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.g{background:transparent;color:var(--olive)}
+.btn.d{background:var(--danger);border-color:var(--danger);color:light-dark(#fff,#11160b)}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+nav.side{background:var(--deep);color:#e8eedb;padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;font-weight:700;font-size:17px;color:#fff}
+.brand svg{flex:none}
+.brand small{display:block;font-weight:400;font-size:13px;color:#c8d3b5}
+nav.side a{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e8eedb;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;min-height:44px}
+nav.side a:hover{background:var(--deep2)}
+nav.side a.on{background:var(--gold);color:#1b2016;font-weight:650}
+.badge{background:var(--gold);color:#1b2016;border-radius:99px;font-size:13px;font-weight:700;padding:0 8px;line-height:22px}
+nav.side a.on .badge{background:#1b2016;color:var(--gold)}
+.who{margin-top:18px;padding:12px;border-top:1px solid #3e5622;font-size:14px;color:#c8d3b5}
+.who b{color:#fff;display:block}
+main{padding:0 0 48px}
+.top{display:flex;gap:10px;align-items:center;padding:10px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5}
+.top form{flex:1;display:flex;gap:8px;max-width:560px}
+.top .menu{display:none}
+.claude{display:flex;gap:6px;align-items:center;margin-left:auto;height:36px}
+.wrap{padding:22px clamp(16px,3vw,32px);max-width:1280px}
+.hero{background:var(--deep);color:#f4f7ee;padding:22px clamp(16px,3vw,32px) 20px}
+.hero h1{color:#fff}
+.hero p{color:#c8d3b5;margin:0}
+.hero .row{margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1;font-weight:650}
+.kpi span{font-size:14px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:1px;background:#3e5622;border-radius:12px;overflow:hidden;margin-top:16px}
+.kpis div{background:var(--deep2);padding:14px 16px}
+.kpis b{display:block;font-size:clamp(24px,3vw,32px);color:#fff;font-weight:650;line-height:1.1}
+.kpis span{font-size:14px;color:#c8d3b5}
+.kpis .hot b{color:var(--gold)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--soft);color:var(--ink);white-space:nowrap}
+.st-New{background:#e8eedb;color:#2c3c19}.st-In-contact{background:#dbe8f6;color:#18406b}.st-Qualifying{background:#fbf1d6;color:#6b4b00}
+.st-Bid-decision-pending{background:#ffe2b8;color:#6b3a00}.st-Converted-to-proposal{background:#cfe9cf;color:#1d5a20}.st-Failed{background:#f6d6d2;color:#7a1d14}.st-Expired{background:#e4e4e0;color:#444}
+.lock{display:inline-flex;gap:6px;align-items:center;font-size:14px;padding:4px 10px;border-radius:8px;background:var(--goldsoft);border:1px solid var(--gold)}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);text-decoration:none;color:inherit}
+.alert i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--olive)}
+.alert.warn i{background:var(--gold)}.alert.urgent i{background:var(--danger)}
+.alert:hover{border-color:var(--olive)}
+.list{display:grid;gap:8px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar{height:10px;border-radius:5px;background:var(--olive)}
+.bar.gd{background:var(--gold)}.bar.rd{background:var(--danger)}.bar.gr{background:var(--muted)}
+.bars{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.brow .n{text-align:right;font-weight:600}
+.meter{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:6px}
+.meter div{height:100%;background:var(--olive)}
+.meter.w div{background:var(--gold)}.meter.u div{background:var(--danger)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 2px}
+.steps span{flex:1 1 110px;padding:8px 10px;border-radius:8px;background:#2c3c19;color:#c8d3b5;font-size:13px;font-weight:600;text-align:center}
+.steps span.done{background:#4f6b2a;color:#fff}.steps span.now{background:var(--gold);color:#1b2016}.steps span.bad{background:#a3261b;color:#fff}
+.tl{display:grid;gap:12px;margin:0;padding:0;list-style:none}
+.tl li{border-left:3px solid var(--olive);padding:2px 0 2px 14px}
+.tl li.sys{border-color:var(--line)}
+.tl .h{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:14px;color:var(--muted)}
+.tl .h b{color:var(--ink);font-size:15px}
+.fgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.full{grid-column:1/-1}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 16px}
+legend{font-weight:700;padding:0 6px}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;font-size:15px;min-height:44px}
+.box{padding:14px 16px;border-radius:10px;margin:10px 0}
+.box.bad{background:light-dark(#fbe9e6,#3a1612);border:1px solid var(--danger)}
+.box.ok{background:light-dark(#e9f4e6,#15301a);border:1px solid var(--ok)}
+.box.info{background:var(--goldsoft);border:1px solid var(--gold)}
+.sug{border:1px solid var(--line);border-radius:8px;margin-top:4px;background:var(--panel);max-height:240px;overflow:auto}
+.sug button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;min-height:44px}
+.sug button:hover{background:var(--soft)}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgba(10,15,5,.55)}
+dialog form,dialog .dl{padding:20px}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.x{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;min-width:44px;min-height:44px;color:var(--muted)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;z-index:50;display:none;max-width:calc(100% - 32px)}
+.empty{text-align:center;padding:36px 16px}
+.empty svg{max-width:360px;width:100%;height:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs a{padding:8px 14px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:inherit;font-size:14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+.tabs a.on{background:var(--olive);border-color:var(--olive);color:light-dark(#fff,#11160b)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:15px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.sec{margin-top:22px}
+.loading{padding:60px 20px;text-align:center;color:var(--muted)}
+@media(max-width:860px){.app{grid-template-columns:1fr}nav.side{position:fixed;inset:0 auto 0 0;width:260px;z-index:20;transform:translateX(-100%);transition:transform .2s}
+body.navopen nav.side{transform:none}.top .menu{display:inline-flex}}
+@media(prefers-reduced-motion:reduce){nav.side{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.brow{grid-template-columns:90px minmax(0,1fr) 56px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<nav class="side" id="side" aria-label="Main">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#3e5622"/><ellipse cx="17" cy="18" rx="7" ry="9" fill="#9fbf6a" transform="rotate(-25 17 18)"/><path d="M17 4c3 4 4 8 3 12" stroke="#d9a92e" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span>OLIVE TS<small>Enquiry CRM</small></span></div>
+  <div id="navlinks"></div>
+  <div class="who" id="who">Connecting…</div>
+</nav>
+<main id="main">
+  <div class="top">
+    <button class="btn g s menu" id="menuBtn" aria-label="Open menu">Menu</button>
+    <form id="searchForm" role="search"><input id="q" type="search" placeholder="Search accounts, contacts, NTN / CR, email, phone, ENQ number" aria-label="Search"><button class="btn s" type="submit">Search</button></form>
+    <div class="claude"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+  </div>
+  <div id="view"><div class="loading">Loading the CRM…</div></div>
+</main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ---------- constants and defaults (admin can change these in Settings) ---------- */
+const DEF={
+  lockScope:'service',warnDays:21,releaseDays:30,maxLockDays:90,extDays:60,lockNearDays:10,
+  firstContactDays:2,escalateDays:3,handoverDays:2,bidReminderDays:2,disputeDays:3,
+  bdLimit:25000000,evpLimit:100000000,sarToPkr:74.5,
+  serviceLines:['O&M','Turnarounds and shutdowns','Field services','Engineering and digitalization','Renewables','APC / digital'],
+  sources:['Email','Phone','Website form','Site visit','Referral','Tender portal','Partner (EPC/OEM)'],
+  sectors:['Fertilizer','Refinery','Petrochemical','Oil and gas','Power','Renewables','EPC','OEM'],
+  regions:['Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Islamabad','Eastern Province','Riyadh','Western Province'],
+  reasons:['No budget','Price','Lost to competitor','Outside OLIVE TS capability','No-bid decision','Customer cancelled','No response from customer','Duplicate'],
+  routing:[],
+  leadFirstDays:2,leadEscalateDays:3,leadStaleDays:30,
+  leadSources:['Site visit','Office visit','Exhibition / event','Phone','Referral','Walk-in','Other'],
+  dropReasons:['Not a real need','Outside OLIVE TS capability','Already an enquiry','Customer not interested','Could not reach contact','Other']
+};
+const STATUSES=['New','In contact','Qualifying','Bid decision pending','Converted to proposal','Failed','Expired'];
+const OPEN=['New','In contact','Qualifying','Bid decision pending'];
+const ROLES={ceo:'CEO',evp:'EVP Technical Services',bdm:'BD / sales manager',owner:'Enquiry Owner',proposal:'Proposal team',tech:'Technical contributor',finance:'Finance / contracts'};
+const ACT_TYPES=['Call','Email','Meeting','Site visit','MoM','Clarification','Note'];
+const CONTACT_TYPES=['Call','Email','Meeting','Site visit','MoM'];
+const C_ROLES=['Decision maker','Technical','Procurement','Finance','Influencer'];
+const GENERIC=/^(gmail|yahoo|hotmail|outlook|live|icloud|aol|proton|protonmail|msn|ymail)\./;
+const DAY=864e5;
+
+/* ---------- state ---------- */
+const S={db:null,user:null,assets:null,dl:null,me:null,admin:false,owner:false,
+  acc:new Map(),con:new Map(),enq:new Map(),act:new Map(),prp:new Map(),lead:new Map(),cap:null,
+  cfg:{...DEF},roles:{},loaded:new Set(),err:'',draft:{},q:'',pend:false,names:{},tab:{}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const now=()=>Date.now();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const cfg=()=>S.cfg;
+const toast=(t,ms=3200)=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)};
+const fmtD=ms=>ms?new Date(ms).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const fmtDT=ms=>ms?new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pday=s=>{if(!s)return 0;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const dsince=ms=>ms?Math.floor((now()-ms)/DAY):0;
+const wdsince=ms=>{if(!ms)return 0;let n=0,d=new Date(ms);d.setHours(0,0,0,0);const e=new Date();e.setHours(0,0,0,0);while(d<e){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)n++}return n};
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const pkr=e=>e.currency==='SAR'?num(e.value)*num(cfg().sarToPkr):num(e.value);
+const fmtM=v=>{v=num(v);if(v>=1e9)return'PKR '+(v/1e9).toFixed(2)+' bn';if(v>=1e6)return'PKR '+(v/1e6).toFixed(1)+' M';return'PKR '+Math.round(v).toLocaleString('en-GB')};
+const sid=s=>String(s).replace(/[^a-z0-9]+/gi,'-');
+const lines=s=>String(s||'').split(/\n|,/).map(x=>x.trim()).filter(Boolean);
+const opts=(arr,sel,ph)=>(ph!=null?`<option value="">${esc(ph)}</option>`:'')+arr.map(v=>{const[val,lab]=Array.isArray(v)?v:[v,v];return`<option value="${esc(val)}"${String(val)===String(sel??'')?' selected':''}>${esc(lab)}</option>`}).join('');
+
+/* ---------- people and roles ---------- */
+const roleOf=uid=>S.roles[uid]?.role||(uid&&uid===S.ownerId?'ceo':'owner');
+const myRole=()=>S.owner&&!S.roles[S.me]?'ceo':roleOf(S.me);
+const isExec=()=>['ceo','evp'].includes(myRole());
+const isMgr=()=>isExec()||myRole()==='bdm';
+const mySegs=()=>S.roles[S.me]?.segments||[];
+const nm=uid=>!uid?'Unassigned':uid===S.me?(S.names[uid]||'You'):(S.names[uid]||'Someone');
+const who=uid=>`<span data-uid="${esc(uid||'')}">${esc(nm(uid))}</span>`;
+async function fillNames(){
+  if(!S.user)return;
+  const ids=[...new Set($$('[data-uid]').map(e=>e.dataset.uid).filter(Boolean))].filter(i=>!(i in S.names));
+  if(ids.length){try{const ps=await S.user.profiles(ids);for(const i of ids)S.names[i]=ps?.[i]?.name||''}catch{}}
+  for(const e of $$('[data-uid]'))if(e.dataset.uid)e.textContent=nm(e.dataset.uid);
+  for(const o of $$('option[data-uidopt]'))o.textContent=nm(o.value)+(o.dataset.uidopt?' · '+o.dataset.uidopt:'');
+}
+const team=()=>{const ids=new Set(Object.keys(S.roles));if(S.me)ids.add(S.me);for(const e of S.enq.values())if(e.owner)ids.add(e.owner);return[...ids]};
+const peopleOpts=(sel,filter)=>team().filter(u=>!filter||filter(u)).map(u=>`<option value="${esc(u)}" data-uidopt="${esc(ROLES[roleOf(u)]||'')}"${u===sel?' selected':''}>${esc(nm(u))}</option>`).join('');
+
+/* ---------- visibility (BR-04, confidentiality) ---------- */
+function full(e){
+  if(!e)return false;
+  if(isExec())return true;
+  const mine=e.owner===S.me||e.createdBy===S.me||(e.tech||[]).includes(S.me)||(e.allowed||[]).includes(S.me);
+  if(e.confidential)return mine;
+  if(mine)return true;
+  const r=myRole();
+  if(r==='bdm'){const sg=mySegs();return!sg.length||sg.includes(e.sector)}
+  if(r==='proposal')return e.status==='Converted to proposal';
+  if(r==='finance')return pkr(e)>=num(cfg().bdLimit);
+  return false;
+}
+const accFull=a=>!a?.confidential||isExec()||(a.allowed||[]).includes(S.me)||a.accountManager===S.me||[...S.enq.values()].some(e=>e.accountId===a.id&&full(e));
+
+/* ---------- lock maths (BR-05, BR-06) ---------- */
+function lk(e){
+  const L=e.lock||{};const c=cfg();
+  const ext=(L.extensions||[]).reduce((s,x)=>s+num(x.days),0);
+  const end=(L.start||0)+(num(c.maxLockDays)+ext)*DAY;
+  const idle=dsince(L.lastActivity||L.start);
+  return{active:!!L.active,idle,toRelease:num(c.releaseDays)-idle,end,toEnd:Math.ceil((end-now())/DAY),ext,converted:e.status==='Converted to proposal'};
+}
+function approverTier(e){
+  const a=S.acc.get(e.accountId)||{};const v=pkr(e);const c=cfg();
+  if(v>num(c.evpLimit)||a.country==='KSA'||e.confidential||a.confidential)return'ceo';
+  if(v>num(c.bdLimit))return'evp';
+  return'bdm';
+}
+const tierLabel={bdm:'BD / sales manager',evp:'EVP Technical Services',ceo:'CEO'};
+const canTier=t=>t==='bdm'?isMgr():t==='evp'?['evp','ceo'].includes(myRole()):myRole()==='ceo';
+
+/* ---------- duplicate check (BR-01, BR-02) ---------- */
+const norm=n=>String(n||'').toLowerCase().replace(/&/g,' and ').replace(/\b(pvt|private|ltd|limited|plc|co|company|corp|corporation|inc|llc|the|of|pakistan|ksa)\b/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sim(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(a.length>4&&b.length>4&&(a.includes(b)||b.includes(a)))return .9;return 1-lev(a,b)/Math.max(a.length,b.length)}
+const dom=s=>{s=String(s||'').toLowerCase().trim();if(s.includes('@'))s=s.split('@').pop();s=s.replace(/^www\./,'');return GENERIC.test(s)?'':s};
+const digits=s=>String(s||'').replace(/\D/g,'').slice(-10);
+function dupCheck(x){
+  const block=[],sib=[],prev=[];
+  for(const e of S.enq.values()){
+    if(e.id===x.exclude)continue;
+    const a=S.acc.get(e.accountId)||{},p=S.con.get(e.pocId)||{};const why=[];
+    if(x.accId&&x.accId===e.accountId)why.push('same account record');
+    else{
+      if(x.name&&sim(x.name,a.name)>=.85&&(!x.site||!a.site||sim(x.site,a.site)>=.75))why.push('account name close to "'+a.name+'"');
+      if(x.ntn&&a.ntn&&x.ntn.replace(/\W/g,'').toLowerCase()===a.ntn.replace(/\W/g,'').toLowerCase())why.push('same NTN / CR number');
+      const d=dom(x.domain||x.pocEmail);if(d&&(d===dom(a.domain)||d===dom(p.email)))why.push('same email domain ('+d+')');
+    }
+    if(x.pocEmail&&p.email&&x.pocEmail.trim().toLowerCase()===p.email.trim().toLowerCase())why.push('same POC email');
+    const m=digits(x.pocMobile);if(m.length>=7&&m===digits(p.mobile))why.push('same POC mobile');
+    if(!why.length)continue;
+    if(['Failed','Expired'].includes(e.status)&&!e.lock?.active){prev.push(e);continue}
+    if(!e.lock?.active)continue;
+    const same=cfg().lockScope==='account'||e.serviceLine===x.service;
+    (same?block:sib).push({e,why});
+  }
+  return{block,sib,prev};
+}
+
+/* ---------- db writes ---------- */
+const audit=(action,detail)=>({at:now(),by:S.me,action,detail:detail||''});
+async function put(coll,id,data){await S.db.doc(coll+'/'+id).set(data)}
+async function patch(coll,id,data,au){
+  const cur=(coll==='enquiries'?S.enq:coll==='accounts'?S.acc:coll==='contacts'?S.con:coll==='activities'?S.act:coll==='leads'?S.lead:S.prp).get(id)||{};
+  const d={...data};if(au)d.audit=[...(cur.audit||[]),...[].concat(au)];
+  await S.db.doc(coll+'/'+id).update(d);
+}
+async function nextNo(prefix){
+  const ref=S.db.doc('counters/'+prefix);const y=new Date().getFullYear();
+  for(let i=0;i<12;i++){
+    const r=await ref.acquire({holder:S.me+':'+tabId,ttlMs:6000});
+    if(r.acquired){const s=await ref.get();const d=s.exists?{...s.data()}:{};const n=num(d['y'+y])+1;d['y'+y]=n;await ref.set(d);return`${prefix}-${y}-${String(n).padStart(4,'0')}`}
+    await sleep(300+Math.random()*700);
+  }
+  throw new Error('Numbering is busy. Try again.');
+}
+const tabId=Math.random().toString(36).slice(2,8);
+async function guard(fn,okMsg){try{await fn();if(okMsg)toast(okMsg)}catch(err){console.error(err);toast(err?.code==='quota_exceeded'?'The database is full. Ask the admin to archive old records.':err?.code==='invalid_argument'?'You do not have permission to change this record.':(err?.message||'Could not save. Try again.'),5000)}}
+
+/* ---------- automation: inactivity release and lock limit (BR-05, BR-06) ---------- */
+async function sweep(){
+  if(!S.db||!S.canWrite)return;
+  try{
+    const ref=S.db.doc('counters/sweep');
+    const r=await ref.acquire({holder:S.me+':'+tabId,ttlMs:60000});if(!r.acquired)return;
+    const c=cfg();
+    for(const e of S.enq.values()){
+      if(!OPEN.includes(e.status)||!e.lock?.active)continue;
+      const L=lk(e);let why='';
+      if(L.idle>=num(c.releaseDays))why=`No logged activity for ${L.idle} days`;
+      else if(L.toEnd<=0)why='Maximum lock period reached without conversion, closure or extension';
+      if(!why)continue;
+      await patch('enquiries',e.id,{status:'Expired',queue:'manager',expiredAt:now(),lock:{...e.lock,active:false,released:now(),releaseReason:why}},{at:now(),by:'system',action:'Lock released to BD manager queue',detail:why});
+      await sleep(250);
+    }
+  }catch(err){console.warn('sweep',err)}
+}
+
+/* ---------- alerts (Notifications table, in-app) ---------- */
+function alerts(){
+  const out=[],c=cfg(),me=S.me,mgr=isMgr(),r=myRole();
+  const add=(lv,t,id,at)=>out.push({lv,t,href:'#e-'+id,at:at||0});
+  for(const e of S.enq.values()){
+    const own=e.owner===me,see=full(e);if(!see&&!own)continue;
+    const L=lk(e),no=e.no;
+    if(OPEN.includes(e.status)){
+      if(e.status==='New'&&own&&dsince(e.receivedAt)<3)add('info',`${no} was assigned to you`,e.id,e.receivedAt);
+      if(!e.firstContactAt){const wd=wdsince(e.receivedAt);
+        if(own&&wd>=num(c.firstContactDays))add(wd>=num(c.escalateDays)?'urgent':'warn',`${no}: no first contact with the POC after ${wd} working days`,e.id,e.receivedAt);
+        else if(mgr&&!own&&wd>=num(c.escalateDays))add('urgent',`Escalation: ${no} has no first contact after ${wd} working days`,e.id,e.receivedAt)}
+      if(L.active&&L.idle>=num(c.warnDays)&&(own||mgr))add('urgent',`${no}: no activity for ${L.idle} days, lock releases in ${Math.max(0,L.toRelease)} days`,e.id);
+      if(L.active&&L.toEnd<=num(c.lockNearDays)&&(own||mgr))add('warn',`${no}: lock reaches its limit in ${Math.max(0,L.toEnd)} days`,e.id);
+      if(e.bid?.status==='pending'&&canTier(e.bid.tier)){const wd=wdsince(e.bid.at);add(wd>=num(c.bidReminderDays)?'urgent':'warn',`${no}: ${e.bid.decision} decision awaits your approval${wd>=num(c.bidReminderDays)?' (reminder)':''}`,e.id,e.bid.at)}
+      if(e.close?.status==='pending'&&(mgr&&(pkr(e)<=num(c.bdLimit)||isExec()||r==='bdm')))add('warn',`${no}: closure as failed awaits review`,e.id,e.close.at);
+    }
+    for(const d of e.disputes||[])if(d.status==='open'&&mgr)add('warn',`${no}: lock dispute raised`,e.id,d.at);
+    for(const d of e.dupAttempts||[])if(dsince(d.at)<7&&(own||mgr||d.by===me))add('urgent',`Duplicate attempt blocked on ${no}`,e.id,d.at);
+    for(const s of e.siblings||[])if(dsince(s.at)<7&&own)add('info',`Another owner is pursuing a second service line at this account (${s.no})`,e.id,s.at);
+    if(e.status==='Converted to proposal'&&e.handover?.status==='pending'){const wd=wdsince(e.handover.at);
+      if(r==='proposal')add(wd>=num(c.handoverDays)?'urgent':'warn',`${no} handed over to Proposal team${wd>=num(c.handoverDays)?', not yet accepted':''}`,e.id,e.handover.at);
+      if(mgr&&wd>=num(c.escalateDays))add('urgent',`Escalation: handover of ${no} not accepted after ${wd} working days`,e.id,e.handover.at)}
+    if(e.status==='Converted to proposal'&&mgr&&dsince(e.convertedAt)<3)add('info',`${no} converted to proposal`,e.id,e.convertedAt);
+    if(e.status==='Failed'&&mgr&&dsince(e.failedAt)<3)add('info',`${no} closed as failed: ${e.close?.reason||''}`,e.id,e.failedAt);
+    if(e.queue==='manager'&&mgr)add('warn',`${no} released to the BD manager queue`,e.id,e.expiredAt);
+  }
+  for(const a of S.act.values())for(const x of a.actions||[]){
+    if(x.status==='done'||!x.due)continue;const e=S.enq.get(a.enquiryId);if(!e)continue;const due=pday(x.due),d=Math.floor((due-pday(today()))/DAY);
+    if(x.owner===me&&d<=1)add(d<0?'urgent':'warn',`Action ${d<0?'overdue':'due '+(d===0?'today':'tomorrow')}: ${x.text}`,e.id,due);
+    else if(e.owner===me&&x.owner!==me&&d<-0)add('urgent',`Overdue action on ${e.no}: ${x.text}`,e.id,due);
+  }
+  for(const l of S.lead.values()){
+    const own=l.owner===me,o=lOver(l),lnk='#l-'+l.id;const addL=(lv,t,at)=>out.push({lv,t,href:lnk,at:at||0});
+    if(LOPEN.includes(l.status)&&l.status!=='Drop requested'){
+      if(own&&o>0)addL('urgent',`Lead follow-up overdue by ${o} day${o>1?'s':''}: ${l.company} (${l.no})`,pday(l.nextDate));
+      else if(own&&o===0)addL('warn',`Follow up today: ${l.company} (${l.no})`,pday(l.nextDate));
+      if(mgr&&!own&&o>=num(c.leadEscalateDays))addL('urgent',`Escalation: lead ${l.no} (${l.company}) not followed up for ${o} days`,pday(l.nextDate));
+      if(own&&l.capturedBy!==me&&dsince(l.passedAt||l.capturedAt)<3)addL('info',`New lead passed to you: ${l.company} (${l.no})`,l.passedAt||l.capturedAt);
+      if(mgr&&dsince(l.capturedAt)>=num(c.leadStaleDays))addL('warn',`Lead ${l.no} open ${dsince(l.capturedAt)} days without becoming an enquiry`,l.capturedAt);
+    }
+    if(l.status==='Drop requested'&&mgr)addL('warn',`Lead closure awaits review: ${l.company} (${l.no})`,l.drop?.at);
+    if(l.capturedBy===me&&!own&&l.status==='Converted to enquiry'&&dsince(l.convertedAt)<7)addL('info',`Your lead ${l.no} (${l.company}) became enquiry ${l.enquiryNo}`,l.convertedAt);
+    if(l.capturedBy===me&&!own&&l.status==='Dropped'&&dsince(l.closedAt)<7)addL('info',`Your lead ${l.no} (${l.company}) was closed: ${l.drop?.reason||''}`,l.closedAt);
+  }
+  const rank={urgent:0,warn:1,info:2};
+  return out.sort((a,b)=>rank[a.lv]-rank[b.lv]||b.at-a.at);
+}
+
+/* ---------- navigation ---------- */
+const NAV=[['home','My work'],['capture','Capture lead'],['leads','Leads'],['new','New enquiry'],['enquiries','Enquiries'],['locks','Lock register'],['accounts','Accounts'],['reports','Reports'],['audit','Audit trail'],['import','Import'],['settings','Settings']];
+function drawNav(){
+  const v=(location.hash.slice(1)||'home').split('-')[0];const n=alerts().length;
+  const cur=v==='e'?'enquiries':v==='a'?'accounts':v==='l'?'leads':v;
+  const ln=[...S.lead.values()].filter(l=>l.owner===S.me&&(lOver(l)??-1)>=0).length;
+  $('#navlinks').innerHTML=NAV.filter(([k])=>(k!=='import'||S.admin||isMgr())).map(([k,l])=>`<a href="#${k}" class="${cur===k?'on':''}">${l}${k==='home'&&n?`<span class="badge">${n}</span>`:''}${k==='leads'&&ln?`<span class="badge">${ln}</span>`:''}</a>`).join('');
+  $('#who').innerHTML=S.me?`<b>${who(S.me)}</b>${esc(ROLES[myRole()]||'')}${S.admin?' · Admin':''}${S.canWrite===false?'<br>View only':''}`:esc(S.err||'Connecting…');
+}
+function render(force){
+  const dlg=$('#dlg');
+  const ae=document.activeElement;
+  if(!force&&(dlg.open||(ae&&$('#view').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.closest('form[data-keep]')))){S.pend=true;return}
+  S.pend=false;
+  drawNav();
+  const h=location.hash.slice(1)||'home';const[k,...rest]=h.split('-');const id=rest.join('-');
+  const V={home,capture,leads,l:leadView,new:newEnq,enquiries,locks,accounts,reports,audit:auditView,import:importView,settings,search,e:enqView,a:accView}[k]||home;
+  let html;try{html=V(id)}catch(err){console.error(err);html=`<div class="wrap"><div class="box bad">This view could not be drawn: ${esc(err.message)}</div></div>`}
+  const scroll=window.scrollY;$('#view').innerHTML=html;if(k===render.last)window.scrollTo(0,scroll);render.last=k;
+  after[k]?.(id);fillNames();
+}
+const after={};
+const ready=()=>['acc','con','enq','act','cfg','lead'].every(k=>S.loaded.has(k));
+const hero=(t,p,extra='')=>`<div class="hero"><h1>${t}</h1>${p?`<p>${p}</p>`:''}${extra}</div>`;
+const pill=s=>`<span class="pill st-${sid(s)}">${esc(s)}</span>`;
+const lockLine=e=>{const L=lk(e);if(!L.active)return'';return`<span class="lock" title="Customer lock">Locked by ${who(e.owner)} since ${fmtD(e.lock.start)}, ${esc(e.serviceLine)}</span>`};
+
+/* ---------- views ---------- */
+function home(){
+  if(!S.db)return notReady();
+  const al=alerts(),mine=[...S.enq.values()].filter(e=>e.owner===S.me&&OPEN.includes(e.status));
+  const acts=[];for(const a of S.act.values())for(const x of a.actions||[])if(x.owner===S.me&&x.status!=='done')acts.push({...x,a});
+  acts.sort((p,q)=>pday(p.due)-pday(q.due));
+  const vis=[...S.enq.values()].filter(full),open=vis.filter(e=>OPEN.includes(e.status));
+  const stale=mine.filter(e=>lk(e).idle>=num(cfg().warnDays)).length;
+  const myLeads=[...S.lead.values()].filter(l=>l.owner===S.me&&LOPEN.includes(l.status)&&l.status!=='Drop requested').sort((a,b)=>pday(a.nextDate)-pday(b.nextDate));
+  const ol=myLeads.filter(l=>lOver(l)>0).length;
+  const k=`<div class="kpis"><div><b>${mine.length}</b><span>My open enquiries</span></div><div class="${stale?'hot':''}"><b>${stale}</b><span>Mine past ${cfg().warnDays} days idle</span></div><div><b>${myLeads.length}</b><span>My open leads</span></div><div class="${ol?'hot':''}"><b>${ol}</b><span>Lead follow-ups overdue</span></div><div><b>${acts.length}</b><span>My open action items</span></div><div><b>${esc(fmtM(open.reduce((s,e)=>s+pkr(e),0)).replace('PKR ',''))}</b><span>Open value I can see (PKR)</span></div></div>`;
+  if(!S.enq.size&&!S.lead.size)return hero('Every enquiry, one owner, one history','Log the first enquiry to lock the customer to its owner and start the activity clock.',k)+`<div class="wrap"><div class="card empty">${pipeSvg()}<h2>No enquiries yet</h2><p class="muted">Start with a real enquiry, or import your existing accounts and contacts from Excel.</p><div class="row" style="justify-content:center"><a class="btn" href="#capture">Capture leads from a visit</a><a class="btn g" href="#new">Log an enquiry</a>${S.admin||isMgr()?'<a class="btn g" href="#import">Import accounts</a>':''}</div></div></div>`;
+  return hero('My work',`${al.length?al.length+' alert'+(al.length>1?'s':'')+' need attention':'Nothing is waiting on you'} · ${esc(ROLES[myRole()])}`,k)+`<div class="wrap grid g2">
+  <section><h2>Alerts</h2><div class="list">${al.length?al.slice(0,40).map(x=>`<a class="alert ${x.lv}" href="${x.href}"><i></i><span>${esc(x.t)}</span></a>`).join(''):'<p class="muted">No alerts. Locks, approvals and handovers that need you will show here.</p>'}</div></section>
+  <section><h2>My open enquiries</h2>${mine.length?`<div class="list">${mine.sort((a,b)=>lk(b).idle-lk(a).idle).map(e=>{const L=lk(e),pc=Math.min(100,L.idle/num(cfg().releaseDays)*100);return`<a class="alert" href="#e-${esc(e.id)}" style="display:block"><div class="row sp"><b>${esc(e.no)} · ${esc(S.acc.get(e.accountId)?.name||'')}</b>${pill(e.status)}</div><div class="small muted">${esc(e.serviceLine)} · last activity ${L.idle} days ago · lock ends in ${L.toEnd} days</div><div class="meter ${L.idle>=num(cfg().warnDays)?'u':L.idle>=10?'w':''}"><div style="width:${pc}%"></div></div></a>`}).join('')}</div>`:'<p class="muted">You hold no open locks.</p>'}
+  <h2 class="sec">My leads to follow up</h2>${myLeads.length?`<div class="list">${myLeads.slice(0,15).map(l=>{const o=lOver(l);return`<a class="alert ${o>0?'urgent':o===0?'warn':''}" href="#l-${esc(l.id)}"><i></i><span><b>${esc(l.company)}</b> · ${esc(l.no)}<br><span class="small muted">${o>0?o+' days overdue':o===0?'Due today':'Due '+esc(l.nextDate)} · ${esc(String(l.need||'').slice(0,70))}</span></span></a>`}).join('')}</div>`:'<p class="muted">No open leads. <a href="#capture">Capture one</a> after your next visit.</p>'}
+  <h2 class="sec">My action items</h2>${acts.length?`<div class="list">${acts.slice(0,20).map(x=>`<div class="alert ${x.due&&pday(x.due)<pday(today())?'urgent':''}"><i></i><span style="flex:1">${esc(x.text)}<br><span class="small muted">${esc(S.enq.get(x.a.enquiryId)?.no||'')} · due ${esc(x.due||'no date')}</span></span><button class="btn g s" data-a="actDone" data-act="${esc(x.a.id)}" data-x="${esc(x.id)}">Done</button></div>`).join('')}</div>`:'<p class="muted">No open action items.</p>'}</section></div>`;
+}
+const pipeSvg=()=>`<svg viewBox="0 0 360 120" role="img" aria-label="Enquiry flows to a locked owner then to a proposal"><rect x="6" y="40" width="92" height="44" rx="10" fill="#e8eedb"/><text x="52" y="67" text-anchor="middle" font-size="13" fill="#2c3c19">Enquiry</text><path d="M100 62h40" stroke="#4f6b2a" stroke-width="3"/><rect x="142" y="30" width="80" height="64" rx="10" fill="#d9a92e"/><rect x="166" y="46" width="32" height="26" rx="4" fill="#1f2a12"/><path d="M172 46v-8a10 10 0 0 1 20 0v8" stroke="#1f2a12" stroke-width="4" fill="none"/><text x="182" y="88" text-anchor="middle" font-size="12" fill="#1f2a12">Locked</text><path d="M224 62h40" stroke="#4f6b2a" stroke-width="3"/><rect x="266" y="40" width="88" height="44" rx="10" fill="#3e5622"/><text x="310" y="67" text-anchor="middle" font-size="13" fill="#fff">Proposal</text></svg>`;
+function notReady(){return`<div class="wrap"><div class="card empty">${pipeSvg()}<h2>${S.err?esc(S.err):'Connecting to the shared database…'}</h2><p class="muted">${S.err?'Sign in to Claude and open this page from its claude.ai link to use the CRM.':'This takes a few seconds.'}</p></div></div>`}
+
+/* --- new enquiry (FR-01..05, FR-08, BR-02, BR-03, BR-09, BR-13) --- */
+function newEnq(){
+  if(!S.db)return notReady();
+  const d=S.draft,c=cfg(),acc=d.accId?S.acc.get(d.accId):null,cons=acc?[...S.con.values()].filter(x=>x.accountId===acc.id&&x.active!==false):[];
+  return hero('Log a new enquiry','Mandatory fields lock the customer to its owner. The duplicate check runs as you type.')+`<div class="wrap">
+  <form data-f="newEnq" data-keep id="fNew" novalidate>
+  ${d.leadId&&S.lead.get(d.leadId)?`<div class="box ok">From lead <a href="#l-${esc(d.leadId)}">${esc(S.lead.get(d.leadId).no)}</a>. Its details are filled in below. Complete the mandatory fields and save: the lead closes as logged and the customer is locked.</div>`:''}
+  <details class="card" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;min-height:32px">Fill from a forwarded email or tender reference</summary><div class="fgrid" style="margin-top:12px"><div class="full"><label for="n_paste">Paste the email (From, Subject and body)</label><textarea id="n_paste" placeholder="From: Name &lt;name@company.com&gt;&#10;Subject: RFQ for ..."></textarea></div><div><button type="button" class="btn g" data-a="parseMail">Fill the form from this email</button></div></div></details>
+  <fieldset><legend>Customer account</legend>
+   ${acc?`<div class="box info"><div class="row sp"><div><b>${esc(acc.name)}</b>${acc.site?' · '+esc(acc.site):''}<div class="small muted">${esc([acc.sector,acc.country,acc.region,acc.ntn&&'NTN/CR '+acc.ntn].filter(Boolean).join(' · '))}${acc.keyAccount?' · Key account of '+who(acc.accountManager):''}</div></div><button type="button" class="btn g s" data-a="clearAcc">Change</button></div></div>`:
+   `<div class="fgrid"><div class="full"><label for="n_acc" class="req">Account (legal name)</label><input id="n_acc" autocomplete="off" value="${esc(d.accName||'')}" placeholder="Start typing to find an existing account"><div id="accSug"></div></div>
+   <div><label for="n_site">Site / plant</label><input id="n_site" value="${esc(d.site||'')}"></div>
+   <div><label for="n_ntn">NTN or CR number</label><input id="n_ntn" value="${esc(d.ntn||'')}"></div>
+   <div><label for="n_sector" class="req">Sector</label><select id="n_sector">${opts(c.sectors,d.sector,'Choose')}</select></div>
+   <div><label for="n_country" class="req">Country</label><select id="n_country">${opts(['Pakistan','KSA'],d.country||'Pakistan')}</select></div>
+   <div><label for="n_domain">Company email domain</label><input id="n_domain" value="${esc(d.domain||'')}" placeholder="company.com"></div></div>`}
+  </fieldset>
+  <fieldset><legend>Key point of contact</legend>
+   ${cons.length?`<div style="margin-bottom:12px"><label for="n_poc">Use an existing contact</label><select id="n_poc">${opts(cons.map(x=>[x.id,x.name+(x.designation?' · '+x.designation:'')+(x.primary?' (primary)':'')]),d.pocId,'Add a new contact below')}</select></div>`:''}
+   <div class="fgrid" id="newPoc" ${d.pocId?'hidden':''}>
+   <div><label for="n_pname" class="req">Name</label><input id="n_pname" value="${esc(d.pname||'')}"></div>
+   <div><label for="n_pdes" class="req">Designation</label><input id="n_pdes" value="${esc(d.pdes||'')}"></div>
+   <div><label for="n_pdept" class="req">Department</label><input id="n_pdept" value="${esc(d.pdept||'')}"></div>
+   <div><label for="n_pemail" class="req">Email</label><input id="n_pemail" type="email" value="${esc(d.pemail||'')}"></div>
+   <div><label for="n_pmob" class="req">Mobile</label><input id="n_pmob" type="tel" value="${esc(d.pmob||'')}"></div>
+   <div><label for="n_prole">Role</label><select id="n_prole">${opts(C_ROLES,d.prole||'Decision maker')}</select></div></div>
+  </fieldset>
+  <fieldset><legend>Enquiry</legend><div class="fgrid">
+   <div><label for="n_service" class="req">Service line</label><select id="n_service">${opts(c.serviceLines,d.service,'Choose')}</select></div>
+   <div><label for="n_source" class="req">Source</label><select id="n_source">${opts(c.sources,d.source,'Choose')}</select></div>
+   <div><label for="n_region" class="req">Region</label><select id="n_region">${opts(c.regions,d.region||acc?.region,'Choose')}</select></div>
+   <div><label for="n_ref">Tender / portal reference</label><input id="n_ref" value="${esc(d.ref||'')}"></div>
+   <div class="full"><label for="n_desc" class="req">Enquiry description</label><textarea id="n_desc">${esc(d.desc||'')}</textarea></div>
+   <div><label for="n_value">Estimated value</label><input id="n_value" inputmode="decimal" value="${esc(d.value||'')}" placeholder="e.g. 18,000,000"></div>
+   <div><label for="n_cur">Currency</label><select id="n_cur">${opts(['PKR','SAR'],d.cur||'PKR')}</select></div>
+   <div><label for="n_date">Expected decision date</label><input id="n_date" type="date" value="${esc(d.date||'')}"></div>
+   <div><label for="n_rcv">Received on</label><input id="n_rcv" type="date" value="${esc(d.rcv||today())}"></div>
+   ${isMgr()?`<div><label for="n_owner">Enquiry Owner</label><select id="n_owner">${opts([['','Assign automatically']])}${peopleOpts(d.owner)}</select></div>`:''}
+   <div class="full"><label class="check"><input type="checkbox" id="n_conf" ${d.conf?'checked':''}> Confidential: visible only to named users and executives</label></div>
+   <div class="full"><label for="n_files">RFQ, drawings and scope documents</label><input id="n_files" type="file" multiple ${S.assets?'':'disabled'}><div class="small muted">${S.assets?'Files upload when you save.':'Uploads need Contributor access or higher on this page.'}</div></div>
+  </div></fieldset>
+  <div id="dupBox"></div>
+  <div class="row"><button class="btn" type="submit" id="saveNew">Check duplicates and save</button><button class="btn g" type="button" data-a="clearDraft">Clear form</button><span class="small muted">Saving locks the customer to the owner.</span></div>
+  </form></div>`;
+}
+after.new=()=>{dupLive();};
+function readNew(){
+  const g=i=>$('#'+i)?.value?.trim()??'';const d=S.draft;
+  const m={accName:'n_acc',site:'n_site',ntn:'n_ntn',sector:'n_sector',country:'n_country',domain:'n_domain',pocId:'n_poc',pname:'n_pname',pdes:'n_pdes',pdept:'n_pdept',pemail:'n_pemail',pmob:'n_pmob',prole:'n_prole',service:'n_service',source:'n_source',region:'n_region',ref:'n_ref',desc:'n_desc',value:'n_value',cur:'n_cur',date:'n_date',rcv:'n_rcv',owner:'n_owner',paste:'n_paste'};
+  for(const[k,i]of Object.entries(m))if($('#'+i))d[k]=g(i);
+  if($('#n_conf'))d.conf=$('#n_conf').checked;
+  return d;
+}
+function dupInput(){
+  const d=S.draft,acc=d.accId?S.acc.get(d.accId):null,poc=d.pocId?S.con.get(d.pocId):null;
+  return{accId:d.accId,name:acc?acc.name:d.accName,site:acc?acc.site:d.site,ntn:acc?acc.ntn:d.ntn,domain:acc?acc.domain:d.domain,pocEmail:poc?poc.email:d.pemail,pocMobile:poc?poc.mobile:d.pmob,service:d.service};
+}
+function dupLive(){
+  const box=$('#dupBox');if(!box)return;
+  const x=dupInput();if(!x.name&&!x.pocEmail&&!x.ntn){box.innerHTML='';return}
+  const r=dupCheck(x);box.innerHTML=dupHtml(r,x);fillNames();
+}
+function dupHtml(r,x){
+  let h='';
+  if(r.block.length)h+=`<div class="box bad"><b>Blocked: this customer is already locked${cfg().lockScope==='account'?'':' for '+esc(x.service||'this service line')}.</b>${r.block.map(({e,why})=>`<div style="margin-top:6px">${e.confidential&&!full(e)?'Locked by another owner. Contact your BD manager.':lockLine(e)} <span class="small muted">Matched on ${esc(why.join(', '))}</span></div>`).join('')}<div class="small" style="margin-top:8px">Saving will notify the current owner and the BD manager. To pursue it, raise a lock dispute from the enquiry.</div></div>`;
+  else if(x.service||x.name)h+=`<div class="box ok"><b>No active lock found${x.service?' for '+esc(x.service):''}.</b> The duplicate check covers account name, NTN / CR, email domain and POC email and mobile.</div>`;
+  if(r.sib.length)h+=`<div class="box info"><b>Another service line is being pursued at this account.</b> You can proceed; both owners will be notified.${r.sib.map(({e})=>`<div style="margin-top:6px">${e.confidential&&!full(e)?'A confidential enquiry':lockLine(e)}</div>`).join('')}</div>`;
+  if(r.prev.length)h+=`<div class="box info"><b>Re-engagement:</b> this account has ${r.prev.length} earlier failed or expired enquir${r.prev.length>1?'ies':'y'}, which will be linked: ${r.prev.map(e=>esc(e.no)).join(', ')}</div>`;
+  return h;
+}
+function routeOwner(acc,sector,region){
+  if(acc?.keyAccount&&acc.accountManager)return{uid:acc.accountManager,why:'key account (BR-09)'};
+  const rr=(cfg().routing||[]).find(r=>(!r.sector||r.sector===sector)&&(!r.region||r.region===region));
+  if(rr?.uid)return{uid:rr.uid,why:'routing rule'};
+  return{uid:S.me,why:'logged by you'};
+}
+async function saveNew(){
+  const d=readNew(),c=cfg(),acc=d.accId?S.acc.get(d.accId):null;
+  const miss=[];
+  if(!acc){if(!d.accName)miss.push('account');if(!d.sector)miss.push('sector')}
+  if(!d.pocId){for(const[k,l]of[['pname','POC name'],['pdes','designation'],['pdept','department'],['pemail','email'],['pmob','mobile']])if(!d[k])miss.push(l)}
+  for(const[k,l]of[['service','service line'],['source','source'],['region','region'],['desc','description']])if(!d[k])miss.push(l);
+  if(miss.length){toast('Please fill: '+miss.join(', '),5000);return}
+  if(d.pemail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.pemail)){toast('The POC email does not look right.');return}
+  const x=dupInput(),r=dupCheck(x);
+  $('#dupBox').innerHTML=dupHtml(r,x);fillNames();
+  if(r.block.length){
+    for(const{e}of r.block)await guard(()=>patch('enquiries',e.id,{dupAttempts:[...(e.dupAttempts||[]),{by:S.me,at:now(),name:x.name||'',service:x.service||''}]},audit('Duplicate attempt blocked',`${x.name||''} · ${x.service||''}`)));
+    toast('Not saved: the customer is locked. The owner and BD manager have been told.',5000);return;
+  }
+  const btn=$('#saveNew');btn.disabled=true;btn.textContent='Saving…';
+  await guard(async()=>{
+    let accId=d.accId,a=acc;
+    if(!accId){accId=rid();a={id:accId,name:d.accName,site:d.site,ntn:d.ntn,sector:d.sector,country:d.country||'Pakistan',region:d.region,domain:dom(d.domain||d.pemail),keyAccount:false,accountManager:'',confidential:!!d.conf,allowed:[],createdAt:now(),createdBy:S.me,audit:[audit('Account created')]};await put('accounts',accId,a)}
+    let pocId=d.pocId;
+    if(!pocId){pocId=rid();await put('contacts',pocId,{id:pocId,accountId:accId,name:d.pname,designation:d.pdes,department:d.pdept,email:d.pemail,mobile:d.pmob,role:d.prole||'Decision maker',primary:![...S.con.values()].some(x=>x.accountId===accId&&x.primary),active:true,createdAt:now(),createdBy:S.me})}
+    const rt=d.owner?{uid:d.owner,why:'assigned by manager'}:routeOwner(a,a.sector,d.region);
+    const no=await nextNo('ENQ');const id=rid(),t=now();
+    const rcv=pday(d.rcv)||t;const rcvAt=Math.min(t,rcv+(new Date().getHours()*36e5));
+    const files=await uploadFiles($('#n_files')?.files);
+    await put('enquiries',id,{id,no,receivedAt:rcvAt,createdAt:t,createdBy:S.me,source:d.source,ref:d.ref,accountId:accId,pocId,serviceLine:d.service,region:d.region,sector:a.sector,description:d.desc,value:num(d.value),currency:d.cur||'PKR',decisionDate:d.date,owner:rt.uid,status:'New',confidential:!!d.conf||!!a.confidential,allowed:[],tech:[],attachments:[...files,...(S.lead.get(d.leadId)?.attachments||[])],
+      fromLead:d.leadId&&S.lead.get(d.leadId)?{id:d.leadId,no:S.lead.get(d.leadId).no,capturedBy:S.lead.get(d.leadId).capturedBy}:null,
+      lock:{id:rid(),owner:rt.uid,start:t,lastActivity:t,active:true,extensions:[],transfers:[]},
+      linkedPrev:r.prev.map(e=>e.id),siblings:r.sib.map(({e})=>({id:e.id,no:e.no,owner:e.owner,at:t})),
+      audit:[audit('Enquiry logged',`${no} · ${d.service} · owner by ${rt.why}`),audit('Lock created',`Owner ${rt.uid===S.me?'self':'assigned'}; scope ${c.lockScope==='account'?'whole account':'account + service line'}`)]});
+    if(d.leadId&&S.lead.get(d.leadId))await patch('leads',d.leadId,{status:'Converted to enquiry',enquiryId:id,enquiryNo:no,convertedAt:t,accountId:accId},audit('Logged as enquiry',no));
+    for(const{e}of r.sib)await patch('enquiries',e.id,{siblings:[...(e.siblings||[]),{id,no,owner:rt.uid,at:t}]},audit('Second service line opened at this account',no));
+    S.draft={};location.hash='#e-'+id;toast(`${no} saved and locked`);
+  });
+  btn.disabled=false;btn.textContent='Check duplicates and save';
+}
+async function uploadFiles(fl){
+  const out=[];if(!fl?.length||!S.assets)return out;
+  for(const f of fl){try{const r=await S.assets.upload(f);out.push({id:r.id,name:f.name,type:r.contentType||f.type,size:r.sizeBytes||f.size,by:S.me,at:now()})}catch(err){toast(`${f.name}: ${err?.message||'upload failed'}`,5000)}}
+  return out;
+}
+
+/* --- enquiry register (FR-21, FR-23) --- */
+function filtEnq(){
+  const f=S.tab.ef||{};
+  return[...S.enq.values()].filter(e=>{
+    if(f.view==='mine'&&e.owner!==S.me)return false;
+    if(f.view==='queue'&&e.queue!=='manager')return false;
+    if(f.st&&e.status!==f.st)return false;if(f.sl&&e.serviceLine!==f.sl)return false;if(f.ow&&e.owner!==f.ow)return false;if(f.sec&&e.sector!==f.sec)return false;if(f.rg&&e.region!==f.rg)return false;
+    if(f.t){const a=S.acc.get(e.accountId);if(!(e.no+' '+(full(e)?a?.name+' '+e.description:'')).toLowerCase().includes(f.t.toLowerCase()))return false}
+    return true;
+  }).sort((a,b)=>b.receivedAt-a.receivedAt);
+}
+function enquiries(){
+  const f=S.tab.ef||(S.tab.ef={view:isMgr()?'all':'mine'}),c=cfg();const rows=filtEnq();
+  const v=(k,l)=>`<a href="#enquiries" data-a="ef" data-k="view" data-v="${k}" class="${f.view===k?'on':''}">${l}</a>`;
+  return hero('Enquiry register',`${rows.length} enquir${rows.length===1?'y':'ies'} shown. Rows you are not on show only who holds the lock.`)+`<div class="wrap">
+  <div class="tabs">${v('mine','Mine')}${v('all','All')}${isMgr()?v('queue','BD manager queue'):''}</div>
+  <form class="fgrid" data-f="ef" style="margin-bottom:14px">
+   <div><label for="ef_t">Search</label><input id="ef_t" value="${esc(f.t||'')}" placeholder="ENQ number, account"></div>
+   <div><label for="ef_st">Status</label><select id="ef_st">${opts(STATUSES,f.st,'All')}</select></div>
+   <div><label for="ef_sl">Service line</label><select id="ef_sl">${opts(c.serviceLines,f.sl,'All')}</select></div>
+   <div><label for="ef_sec">Segment</label><select id="ef_sec">${opts(c.sectors,f.sec,'All')}</select></div>
+   <div><label for="ef_rg">Region</label><select id="ef_rg">${opts(c.regions,f.rg,'All')}</select></div>
+   <div><label for="ef_ow">Owner</label><select id="ef_ow"><option value="">All</option>${peopleOpts(f.ow)}</select></div>
+  </form>
+  <div class="row sp" style="margin-bottom:8px"><span class="small muted">Age counts days since the enquiry was received.</span><button class="btn g s" data-a="csv" data-k="register">Export to Excel (CSV)</button></div>
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Enquiry</th><th>Account</th><th>Service line</th><th>Owner</th><th>Status</th><th class="n">Value</th><th class="n">Age</th><th class="n">Idle</th></tr></thead><tbody>${rows.map(e=>{const a=S.acc.get(e.accountId)||{},L=lk(e);
+    if(!full(e))return`<tr><td>${esc(e.no)}</td><td colspan="7">${e.confidential?'<span class="muted">Confidential enquiry</span>':esc(a.name)+' · '+(L.active?lockLine(e):pill(e.status))}</td></tr>`;
+    return`<tr class="click" data-go="#e-${esc(e.id)}"><td><a href="#e-${esc(e.id)}">${esc(e.no)}</a></td><td>${esc(a.name)}${a.site?'<br><span class="small muted">'+esc(a.site)+'</span>':''}</td><td>${esc(e.serviceLine)}</td><td>${who(e.owner)}</td><td>${pill(e.status)}${e.queue==='manager'?' <span class="pill">In queue</span>':''}</td><td class="n">${e.value?esc(fmtM(pkr(e))):''}</td><td class="n">${dsince(e.receivedAt)}d</td><td class="n">${L.active&&!L.converted?L.idle+'d':''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="card empty"><p class="muted">No enquiries match these filters.</p></div>'}</div>`;
+}
+
+/* --- lock register --- */
+function locks(){
+  const all=[...S.enq.values()].filter(e=>e.lock?.active&&OPEN.includes(e.status)).sort((a,b)=>lk(b).idle-lk(a).idle);
+  const c=cfg(),ext=[],tr=[];
+  for(const e of S.enq.values()){if(!full(e))continue;for(const x of e.lock?.extensions||[])ext.push({e,x});for(const x of e.lock?.transfers||[])tr.push({e,x})}
+  const near=all.filter(e=>lk(e).toEnd<=c.lockNearDays).length,warn=all.filter(e=>lk(e).idle>=c.warnDays).length;
+  return hero('Lock register',`Locks release to the BD manager queue after ${c.releaseDays} days without activity and must be resolved within ${c.maxLockDays} days.`,`<div class="kpis"><div><b>${all.length}</b><span>Active locks</span></div><div class="${warn?'hot':''}"><b>${warn}</b><span>Idle ${c.warnDays}+ days</span></div><div class="${near?'hot':''}"><b>${near}</b><span>Expiring within ${c.lockNearDays} days</span></div><div><b>${ext.length}</b><span>Extensions granted</span></div></div>`)+`<div class="wrap">
+  <div class="row sp" style="margin-bottom:8px"><h2 style="margin:0">Active locks</h2><button class="btn g s" data-a="csv" data-k="locks">Export to Excel (CSV)</button></div>
+  ${all.length?`<div class="scroll"><table class="stack"><thead><tr><th>Enquiry</th><th>Account</th><th>Service line</th><th>Owner</th><th>Since</th><th>Idle</th><th>Releases in</th><th>Limit in</th></tr></thead><tbody>${all.map(e=>{const L=lk(e),a=S.acc.get(e.accountId)||{},f=full(e);const pc=Math.min(100,L.idle/c.releaseDays*100);
+   return`<tr ${f?`class="click" data-go="#e-${esc(e.id)}"`:''}><td>${f?`<a href="#e-${esc(e.id)}">${esc(e.no)}</a>`:esc(e.no)}</td><td>${e.confidential&&!f?'Confidential':esc(a.name)}</td><td>${esc(e.serviceLine)}</td><td>${who(e.owner)}</td><td>${fmtD(e.lock.start)}</td><td style="min-width:120px">${L.idle} days<div class="meter ${L.idle>=c.warnDays?'u':L.idle>=10?'w':''}"><div style="width:${pc}%"></div></div></td><td>${Math.max(0,L.toRelease)} days</td><td>${Math.max(0,L.toEnd)} days${L.ext?' <span class="small muted">(+'+L.ext+')</span>':''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No active locks.</p>'}
+  <div class="grid g2 sec"><section><h2>Extensions</h2>${ext.length?`<div class="list">${ext.sort((a,b)=>b.x.at-a.x.at).map(({e,x})=>`<div class="card"><b>${esc(e.no)}</b> +${esc(x.days)} days by ${who(x.by)} on ${fmtD(x.at)}<div class="small muted">${esc(x.reason)}</div></div>`).join('')}</div>`:'<p class="muted">None yet.</p>'}</section>
+  <section><h2>Transfers</h2>${tr.length?`<div class="list">${tr.sort((a,b)=>b.x.at-a.x.at).map(({e,x})=>`<div class="card"><b>${esc(e.no)}</b> ${who(x.from)} → ${who(x.to)} by ${who(x.by)} on ${fmtD(x.at)}<div class="small muted">${esc(x.reason)}</div></div>`).join('')}</div>`:'<p class="muted">None yet.</p>'}</section></div></div>`;
+}
+
+/* --- enquiry detail --- */
+function enqView(id){
+  const e=S.enq.get(id);if(!e)return`<div class="wrap"><div class="card empty"><h2>${ready()?'Enquiry not found':'Loading…'}</h2><a href="#enquiries">Back to the register</a></div></div>`;
+  const a=S.acc.get(e.accountId)||{};
+  if(!full(e))return hero(esc(e.no),e.confidential?'Confidential enquiry':esc(a.name))+`<div class="wrap"><div class="card"><p>${e.confidential?'This enquiry is confidential.':lockLine(e)||pill(e.status)}</p>${e.lock?.active?`<p class="muted">Contact the owner, or raise a lock dispute if you believe you should own this customer.</p><button class="btn g" data-a="dispute" data-id="${esc(e.id)}">Raise a lock dispute</button>`:''}</div></div>`;
+  const poc=S.con.get(e.pocId)||{},L=lk(e),c=cfg(),own=e.owner===S.me,mgr=isMgr(),open=OPEN.includes(e.status);
+  const editable=open&&(own||mgr||(e.tech||[]).includes(S.me));
+  const tab=S.tab.e||'timeline';
+  const st=STATUSES.slice(0,5);const idx=st.indexOf(e.status);
+  const steps=`<div class="steps">${st.map((s,i)=>`<span class="${e.status==='Failed'||e.status==='Expired'?(i<=Math.max(0,['New','In contact','Qualifying','Bid decision pending'].indexOf(e.prevStatus||'New'))?'done':''):i<idx?'done':i===idx?'now':''}">${esc(s)}</span>`).join('')}${['Failed','Expired'].includes(e.status)?`<span class="bad">${esc(e.status)}</span>`:''}</div>`;
+  const B=[];
+  if(open&&(own||mgr)){B.push(`<button class="btn" data-a="activity" data-id="${esc(e.id)}">Log activity</button>`);
+    if(e.status!=='Bid decision pending')B.push(`<button class="btn g" data-a="tab" data-v="qual">Qualify</button>`);
+    if(e.close?.status!=='pending')B.push(`<button class="btn g" data-a="closeReq" data-id="${esc(e.id)}">Close as failed</button>`)}
+  else if(editable)B.push(`<button class="btn" data-a="activity" data-id="${esc(e.id)}">Add clarification or note</button>`);
+  if(open&&(own||mgr)&&e.bid?.status==='approved'&&e.bid.decision==='Bid')B.push(`<button class="btn" data-a="convert" data-id="${esc(e.id)}">Convert to proposal</button>`);
+  if(mgr&&e.lock?.active&&open)B.push(`<button class="btn g" data-a="transfer" data-id="${esc(e.id)}">Transfer lock</button>`);
+  if(mgr&&e.lock?.active&&open)B.push(`<button class="btn g" data-a="extend" data-id="${esc(e.id)}">Extend lock</button>`);
+  if(mgr&&e.queue==='manager')B.push(`<button class="btn" data-a="reassign" data-id="${esc(e.id)}">Reassign from queue</button>`);
+  if(!own&&e.lock?.active&&open)B.push(`<button class="btn g" data-a="dispute" data-id="${esc(e.id)}">Raise a lock dispute</button>`);
+  if(myRole()==='proposal'||mgr){if(e.handover?.status==='pending')B.push(`<button class="btn" data-a="handover" data-id="${esc(e.id)}" data-v="accept">Accept handover</button><button class="btn g" data-a="handover" data-id="${esc(e.id)}" data-v="return">Return handover</button>`)}
+  const banners=[];
+  if(e.bid?.status==='pending')banners.push(`<div class="box info"><b>${esc(e.bid.decision)} decision pending</b> with the ${esc(tierLabel[e.bid.tier])} since ${fmtD(e.bid.at)}. ${esc(e.bid.note||'')}${canTier(e.bid.tier)?`<div class="row" style="margin-top:10px"><button class="btn s" data-a="bidAns" data-id="${esc(e.id)}" data-v="approved">Approve ${esc(e.bid.decision)}</button><button class="btn g s" data-a="bidAns" data-id="${esc(e.id)}" data-v="rejected">Send back</button></div>`:''}</div>`);
+  if(e.bid?.status==='approved'&&e.bid.decision==='Bid'&&open)banners.push(`<div class="box ok"><b>Bid approved</b> by ${who(e.bid.by)} on ${fmtD(e.bid.decidedAt)}. Convert it to hand over to the Proposal team.</div>`);
+  if(e.bid?.status==='rejected')banners.push(`<div class="box info">Bid decision sent back by ${who(e.bid.by)}: ${esc(e.bid.answer||'')}</div>`);
+  if(e.close?.status==='pending')banners.push(`<div class="box bad"><b>Closure as failed requested</b> by ${who(e.close.by)}: ${esc(e.close.reason)}${e.close.competitor?' ('+esc(e.close.competitor)+')':''}. ${esc(e.close.comment)}${mgr?`<div class="row" style="margin-top:10px"><button class="btn d s" data-a="closeAns" data-id="${esc(e.id)}" data-v="approved">Confirm failed</button><button class="btn g s" data-a="closeAns" data-id="${esc(e.id)}" data-v="rejected">Keep open</button></div>`:''}</div>`);
+  if(e.handover?.status==='returned')banners.push(`<div class="box bad"><b>Handover returned</b> by ${who(e.handover.by)}: ${esc(e.handover.reason)}</div>`);
+  if(e.handover?.status==='accepted')banners.push(`<div class="box ok"><b>Accepted by the Proposal team</b> on ${fmtD(e.handover.decidedAt)} as ${esc(e.proposalNo||'')}.</div>`);
+  if(e.queue==='manager')banners.push(`<div class="box info"><b>Released to the BD manager queue</b> on ${fmtD(e.lock?.released)}: ${esc(e.lock?.releaseReason||'')}</div>`);
+  for(const d of e.disputes||[])if(d.status==='open')banners.push(`<div class="box info"><b>Lock dispute</b> raised by ${who(d.by)} on ${fmtD(d.at)}: ${esc(d.claim)}. Decide within ${c.disputeDays} working days${d.crossSegment?' (cross-segment: EVP decides)':''}.${(d.crossSegment?['evp','ceo'].includes(myRole()):mgr)?`<div class="row" style="margin-top:10px"><button class="btn s" data-a="disputeAns" data-id="${esc(e.id)}" data-d="${esc(d.id)}" data-v="upheld">Uphold and transfer</button><button class="btn g s" data-a="disputeAns" data-id="${esc(e.id)}" data-d="${esc(d.id)}" data-v="rejected">Reject</button></div>`:''}</div>`);
+  const t=(k,l)=>`<a href="#e-${esc(e.id)}" data-a="tab" data-v="${k}" class="${tab===k?'on':''}">${l}</a>`;
+  const lockBox=L.active?`<div class="card"><h3>Customer lock</h3><p class="small">${lockLine(e)}</p>${L.converted?'<p class="small muted">Held by the owner as an opportunity after conversion.</p>':`<div class="small">Last activity ${L.idle} days ago · releases in ${Math.max(0,L.toRelease)} days</div><div class="meter ${L.idle>=c.warnDays?'u':L.idle>=10?'w':''}"><div style="width:${Math.min(100,L.idle/c.releaseDays*100)}%"></div></div><div class="small" style="margin-top:8px">Limit ${fmtD(L.end)} · ${Math.max(0,L.toEnd)} days left${L.ext?' (extended '+L.ext+' days)':''}</div>`}</div>`:`<div class="card"><h3>Customer lock</h3><p class="small muted">Released${e.lock?.released?' on '+fmtD(e.lock.released):''}. ${esc(e.lock?.releaseReason||'')}</p></div>`;
+  return`<div class="hero"><div class="row sp"><div><h1>${esc(e.no)} · ${esc(a.name)}</h1><p>${esc(e.serviceLine)} · ${esc(e.source)} · received ${fmtD(e.receivedAt)}${e.confidential?' · Confidential':''}</p></div>${pill(e.status)}</div>${steps}</div>
+  <div class="wrap">${banners.join('')}<div class="row" style="margin-bottom:16px">${B.join('')}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start">
+   <div style="grid-column:span 2;min-width:0" class="main-col">
+    <div class="tabs">${t('timeline','Timeline')}${t('actions','Action items')}${t('qual','Qualification and bid')}${t('contacts','Contacts')}${t('docs','Documents')}${t('team','Technical team')}${t('audit','Audit')}</div>
+    ${({timeline:tabTimeline,actions:tabActions,qual:tabQual,contacts:tabContacts,docs:tabDocs,team:tabTeam,audit:tabAudit}[tab]||tabTimeline)(e,editable)}
+   </div>
+   <aside class="grid" style="gap:12px">${lockBox}
+    <div class="card"><h3>Details</h3><dl class="kv"><dt>Account</dt><dd><a href="#a-${esc(a.id)}">${esc(a.name)}</a>${a.site?', '+esc(a.site):''}</dd><dt>Key POC</dt><dd>${esc(poc.name||'')}<br><span class="small muted">${esc([poc.designation,poc.department].filter(Boolean).join(', '))}</span><br><span class="small">${esc(poc.email||'')}<br>${esc(poc.mobile||'')}</span></dd><dt>Owner</dt><dd>${who(e.owner)}</dd><dt>Region</dt><dd>${esc(e.region)}</dd><dt>Value</dt><dd>${e.value?esc(num(e.value).toLocaleString('en-GB'))+' '+esc(e.currency)+(e.currency==='SAR'?'<br><span class="small muted">'+esc(fmtM(pkr(e)))+'</span>':''):'Not yet estimated'}</dd><dt>Decision by</dt><dd>${esc(e.decisionDate||'Not set')}</dd><dt>Approver</dt><dd>${esc(tierLabel[approverTier(e)])}</dd>${e.ref?`<dt>Reference</dt><dd>${esc(e.ref)}</dd>`:''}${e.fromLead?`<dt>From lead</dt><dd><a href="#l-${esc(e.fromLead.id)}">${esc(e.fromLead.no)}</a> by ${who(e.fromLead.capturedBy)}</dd>`:''}<dt>First contact</dt><dd>${e.firstContactAt?fmtD(e.firstContactAt):'<span style="color:var(--danger)">Not yet</span>'}</dd></dl>
+    ${open&&(own||mgr)?`<button class="btn g s" style="margin-top:10px" data-a="editEnq" data-id="${esc(e.id)}">Edit details</button>`:''}</div>
+    <div class="card"><h3>Description</h3><p style="white-space:pre-wrap">${esc(e.description)}</p></div>
+    ${(e.linkedPrev||[]).length?`<div class="card"><h3>Earlier enquiries (re-engagement)</h3>${e.linkedPrev.map(i=>{const p=S.enq.get(i);return p?`<div><a href="#e-${esc(p.id)}">${esc(p.no)}</a> · ${esc(p.status)} ${p.close?.reason?'· '+esc(p.close.reason):''}</div>`:''}).join('')}</div>`:''}
+    ${(e.siblings||[]).length?`<div class="card"><h3>Other service lines at this account</h3>${e.siblings.map(s=>`<div>${esc(s.no)} · ${who(s.owner)}</div>`).join('')}</div>`:''}
+   </aside></div></div>`;
+}
+const actsOf=e=>[...S.act.values()].filter(a=>a.enquiryId===e.id).sort((a,b)=>(b.date||0)-(a.date||0));
+function actItem(a,showEnq){
+  return`<li><div class="h"><b>${esc(a.type)}</b><span>${fmtDT(a.date)}</span><span>by ${who(a.by)}</span>${showEnq?`<a href="#e-${esc(a.enquiryId)}">${esc(S.enq.get(a.enquiryId)?.no||'')}</a>`:''}</div>
+  ${a.attendees?`<div class="small muted">Attendees: ${esc(a.attendees)}</div>`:''}${a.location?`<div class="small muted">Location: ${esc(a.location)}</div>`:''}
+  <div style="white-space:pre-wrap">${esc(a.summary)}</div>${a.next?`<div class="small"><b>Next step:</b> ${esc(a.next)}</div>`:''}
+  ${(a.actions||[]).length?`<div class="small">${a.actions.map(x=>`<div>${x.status==='done'?'Done':'Open'} · ${esc(x.text)} · ${who(x.owner)} · due ${esc(x.due||'')}</div>`).join('')}</div>`:''}
+  ${(a.attachments||[]).map(f=>`<a class="small" href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a>`).join(' · ')}
+  ${(a.comments||[]).map(cm=>`<div class="small" style="margin-top:4px;padding-left:10px;border-left:2px solid var(--line)">${who(cm.by)}: ${esc(cm.text)}</div>`).join('')}
+  <div><button class="btn g s" style="margin-top:6px" data-a="comment" data-act="${esc(a.id)}">Comment</button></div></li>`;
+}
+function tabTimeline(e,ed){
+  const acts=actsOf(e);
+  const sys=(e.audit||[]).filter(x=>/Lock|logged|Converted|failed|Bid|Handover|POC|Transfer|Extension|released|dispute/i.test(x.action)).map(x=>({sys:1,date:x.at,x}));
+  const all=[...acts,...sys].sort((a,b)=>(b.date||0)-(a.date||0));
+  return all.length?`<ul class="tl">${all.map(a=>a.sys?`<li class="sys"><div class="h"><b>${esc(a.x.action)}</b><span>${fmtDT(a.x.at)}</span><span>${a.x.by==='system'?'by the system':'by '+who(a.x.by)}</span></div><div class="small muted">${esc(a.x.detail)}</div></li>`:actItem(a)).join('')}</ul>`:'<p class="muted">No activity yet. Log the first contact with the POC.</p>';
+}
+function tabActions(e){
+  const L=[];for(const a of actsOf(e))for(const x of a.actions||[])L.push({...x,a});
+  return L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>From</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.text)}</td><td>${who(x.owner)}</td><td>${esc(x.due||'')}${x.status!=='done'&&x.due&&pday(x.due)<pday(today())?' <span class="pill st-Failed">Overdue</span>':''}</td><td>${esc(x.a.type)} ${fmtD(x.a.date)}</td><td>${x.status==='done'?'Done':`<button class="btn g s" data-a="actDone" data-act="${esc(x.a.id)}" data-x="${esc(x.id)}">Mark done</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No action items. Add them when you log an MoM or meeting.</p>';
+}
+const QITEMS=[['scope','Scope is clear'],['budget','Customer has budget'],['dm','Decision maker identified'],['timeline','Timeline known'],['capability','Within OLIVE TS capability']];
+function tabQual(e,ed){
+  const q=e.qual||{},canEd=OPEN.includes(e.status)&&(e.owner===S.me||isMgr())&&e.bid?.status!=='pending';
+  const score=QITEMS.filter(([k])=>q[k]).length*20;
+  return`<form data-f="qual" data-id="${esc(e.id)}" data-keep class="card"><h3>Qualification checklist · ${score}%</h3><div class="meter"><div style="width:${score}%"></div></div>
+  <div class="grid g2" style="margin-top:10px">${QITEMS.map(([k,l])=>`<label class="check"><input type="checkbox" id="q_${k}" ${q[k]?'checked':''} ${canEd?'':'disabled'}> ${l}</label>`).join('')}</div>
+  <div class="fgrid" style="margin-top:8px"><div><label for="q_value">Estimated value</label><input id="q_value" inputmode="decimal" value="${esc(e.value||'')}" ${canEd?'':'disabled'}></div><div><label for="q_cur">Currency</label><select id="q_cur" ${canEd?'':'disabled'}>${opts(['PKR','SAR'],e.currency)}</select></div><div><label for="q_margin">Estimated margin %</label><input id="q_margin" inputmode="decimal" value="${esc(q.margin??'')}" ${canEd?'':'disabled'}></div><div class="full"><label for="q_notes">Notes</label><textarea id="q_notes" ${canEd?'':'disabled'}>${esc(q.notes||'')}</textarea></div></div>
+  ${canEd?`<div class="row" style="margin-top:12px"><button class="btn g" type="submit">Save qualification</button><button class="btn" type="button" data-a="bidReq" data-id="${esc(e.id)}" data-v="Bid">Request bid</button><button class="btn g" type="button" data-a="bidReq" data-id="${esc(e.id)}" data-v="No-bid">Request no-bid</button></div><p class="small muted" style="margin-top:8px">The approver is set by value: ${esc(tierLabel[approverTier(e)])} for this enquiry.</p>`:''}
+  </form>${e.bid?`<div class="card sec"><h3>Bid / no-bid</h3><dl class="kv"><dt>Requested</dt><dd>${esc(e.bid.decision)} by ${who(e.bid.requestedBy)} on ${fmtD(e.bid.at)}</dd><dt>Approver</dt><dd>${esc(tierLabel[e.bid.tier])}</dd><dt>Status</dt><dd>${esc(e.bid.status)}${e.bid.by?' by '+who(e.bid.by):''}</dd>${e.bid.answer?`<dt>Comment</dt><dd>${esc(e.bid.answer)}</dd>`:''}</dl></div>`:''}`;
+}
+function tabContacts(e){
+  const a=S.acc.get(e.accountId)||{},cs=[...S.con.values()].filter(x=>x.accountId===a.id);
+  const canEd=OPEN.includes(e.status)&&(e.owner===S.me||isMgr());
+  return`${canEd?`<div class="row" style="margin-bottom:10px"><button class="btn g s" data-a="contact" data-acc="${esc(a.id)}">Add contact</button><button class="btn g s" data-a="changePoc" data-id="${esc(e.id)}">Change primary POC</button></div>`:''}
+  <div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Designation</th><th>Email</th><th>Mobile</th></tr></thead><tbody>${cs.map(x=>`<tr><td>${esc(x.name)}${x.id===e.pocId?' <span class="pill st-Converted-to-proposal">Key POC</span>':''}${x.active===false?' <span class="pill">Inactive</span>':''}</td><td>${esc(x.role)}</td><td>${esc([x.designation,x.department].filter(Boolean).join(', '))}</td><td>${esc(x.email)}</td><td>${esc(x.mobile)}</td></tr>`).join('')}</tbody></table></div>
+  ${(e.pocHistory||[]).length?`<h3 class="sec">Primary POC changes</h3>${e.pocHistory.map(h=>`<div class="small">${fmtD(h.at)}: ${esc(S.con.get(h.from)?.name||'')} → ${esc(S.con.get(h.to)?.name||'')} by ${who(h.by)} · ${esc(h.reason)}</div>`).join('')}`:''}`;
+}
+function tabDocs(e,ed){
+  const files=[...(e.attachments||[]).map(f=>({...f,src:'Enquiry'})),...actsOf(e).flatMap(a=>(a.attachments||[]).map(f=>({...f,src:a.type+' '+fmtD(a.date)})))];
+  return`${ed&&S.assets?`<form data-f="docs" data-id="${esc(e.id)}" class="row" style="margin-bottom:12px"><input type="file" id="d_files" multiple style="flex:1"><button class="btn g" type="submit">Upload</button></form>`:''}
+  ${files.length?`<div class="list">${files.map(f=>`<div class="alert"><i></i><span><a href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${esc(f.name)}</a><br><span class="small muted">${esc(f.src)} · ${who(f.by)} · ${Math.round(num(f.size)/1024)} KB</span></span></div>`).join('')}</div>`:'<p class="muted">No documents attached.</p>'}`;
+}
+function tabTeam(e){
+  const canEd=OPEN.includes(e.status)&&(e.owner===S.me||isMgr());
+  const tech=e.tech||[];
+  return`<p class="muted">Tagged technical contributors can read this enquiry, add clarifications and MoM inputs, and upload documents.</p>
+  ${tech.length?`<div class="list">${tech.map(u=>`<div class="alert"><i></i><span style="flex:1">${who(u)} · ${esc(ROLES[roleOf(u)])}</span>${canEd?`<button class="btn g s" data-a="untag" data-id="${esc(e.id)}" data-u="${esc(u)}">Remove</button>`:''}</div>`).join('')}</div>`:'<p>No one tagged yet.</p>'}
+  ${canEd?`<form data-f="tag" data-id="${esc(e.id)}" class="row sec"><select id="t_user" style="flex:1"><option value="">Choose a person</option>${peopleOpts('',u=>!tech.includes(u)&&u!==e.owner)}</select><button class="btn g" type="submit">Tag</button></form><p class="small muted">People appear here once the admin adds them under Settings.</p>`:''}
+  ${e.confidential&&canEd?`<h3 class="sec">Named users for this confidential enquiry</h3>${(e.allowed||[]).map(u=>`<div>${who(u)}</div>`).join('')||'<p class="small muted">Only the owner, tagged contributors and executives.</p>'}<form data-f="allow" data-id="${esc(e.id)}" class="row"><select id="al_user" style="flex:1"><option value="">Choose a person</option>${peopleOpts('',u=>!(e.allowed||[]).includes(u))}</select><button class="btn g" type="submit">Add named user</button></form>`:''}`;
+}
+const tabAudit=e=>`<div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr></thead><tbody>${[...(e.audit||[])].reverse().map(x=>`<tr><td>${fmtDT(x.at)}</td><td>${x.by==='system'?'System':who(x.by)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+
+/* --- leads from visits and meetings: capture → follow-up → enquiry, or closed with a reason --- */
+const LOPEN=['New','Following up','Drop requested'];
+const LSTEPS=['Captured','Following up','Logged as enquiry'];
+const addWd=n=>{const d=new Date();let k=0;while(k<n){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==0&&w!==6)k++}return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const lOver=l=>LOPEN.includes(l.status)&&l.nextDate?Math.floor((pday(today())-pday(l.nextDate))/DAY):null;
+const leadSee=l=>isMgr()||l.owner===S.me||l.capturedBy===S.me;
+const blankLead=()=>({company:'',contact:'',designation:'',phone:'',email:'',need:'',service:'',priority:'Warm',value:'',next:addWd(num(cfg().leadFirstDays)||2),owner:''});
+const lockHint=name=>{if(!name||name.length<3)return null;const r=dupCheck({name});return(r.block[0]||r.sib[0])?.e||null};
+const hintHtml=e=>e?`<div class="box info small" style="margin:6px 0 0">${e.confidential&&!full(e)?'This customer is locked by another owner.':lockLine(e)} Consider passing this lead to them, so two people do not approach the same customer.</div>`:'';
+const lpill=s=>`<span class="pill ${{'New':'st-New','Following up':'st-In-contact','Drop requested':'st-Bid-decision-pending','Converted to enquiry':'st-Converted-to-proposal','Dropped':'st-Failed'}[s]||''}">${esc(s)}</span>`;
+function capture(){
+  if(!S.db)return notReady();
+  const c=S.cap||(S.cap={place:'',date:today(),with:'',source:'Site visit',rows:[blankLead()]});
+  const n=c.rows.filter(r=>!r.removed).length;
+  return hero('Capture leads from a visit','Note every lead while it is fresh, even from your phone at the site. Each lead gets an owner and a follow-up date, and the app chases it until it becomes an enquiry or is closed with a reason.')+`<div class="wrap"><form data-f="capture" data-keep id="fCap" novalidate>
+  <fieldset><legend>The visit or meeting</legend><div class="fgrid">
+   <div class="full"><label for="cv_place" class="req">Where were you?</label><input id="cv_place" value="${esc(c.place)}" placeholder="Plant, office or event, and city"></div>
+   <div><label for="cv_date" class="req">Date</label><input id="cv_date" type="date" value="${esc(c.date)}"></div>
+   <div><label for="cv_source">How the leads came</label><select id="cv_source">${opts(cfg().leadSources,c.source)}</select></div>
+   <div class="full"><label for="cv_with">OLIVE TS people present</label><input id="cv_with" value="${esc(c.with)}"></div></div></fieldset>
+  ${c.rows.map((r,i)=>r.removed?'':leadRow(r,i,i?2:1)).join('')}
+  <div class="row" style="margin-bottom:16px"><button type="button" class="btn g" data-a="addLeadRow">Add another lead from this visit</button></div>
+  <div class="row"><button class="btn" type="submit" id="saveCap">${n>1?'Save '+n+' leads':'Save lead'}</button><span class="small muted">Required: company, contact, a phone or email, the need and a follow-up date.</span></div></form></div>`;
+}
+function leadRow(r,i,n){
+  const p='c'+i+'_';
+  return`<fieldset><legend>Lead ${i+1}</legend>${n>1?`<div style="text-align:right;margin-top:-8px"><button type="button" class="btn g s" data-a="delLeadRow" data-i="${i}">Remove</button></div>`:''}<div class="fgrid">
+  <div class="full"><label for="${p}company" class="req">Company</label><input id="${p}company" value="${esc(r.company)}" autocomplete="off"><div id="${p}hint">${hintHtml(lockHint(r.company))}</div></div>
+  <div><label for="${p}contact" class="req">Contact name</label><input id="${p}contact" value="${esc(r.contact)}"></div>
+  <div><label for="${p}designation">Designation</label><input id="${p}designation" value="${esc(r.designation)}"></div>
+  <div><label for="${p}phone">Phone</label><input id="${p}phone" type="tel" value="${esc(r.phone)}"></div>
+  <div><label for="${p}email">Email</label><input id="${p}email" type="email" value="${esc(r.email)}"></div>
+  <div class="full"><label for="${p}need" class="req">What do they need?</label><textarea id="${p}need" style="min-height:70px">${esc(r.need)}</textarea></div>
+  <div><label for="${p}service">Likely service line</label><select id="${p}service">${opts(cfg().serviceLines,r.service,'Not sure yet')}</select></div>
+  <div><label for="${p}priority">Priority</label><select id="${p}priority">${opts(['Hot','Warm','Cold'],r.priority)}</select></div>
+  <div><label for="${p}value">Rough value (PKR)</label><input id="${p}value" inputmode="decimal" value="${esc(r.value)}"></div>
+  <div><label for="${p}next" class="req">Follow up by</label><input id="${p}next" type="date" value="${esc(r.next)}"></div>
+  <div><label for="${p}owner">Who follows up</label><select id="${p}owner">${opts([['','Me']])}${peopleOpts(r.owner,u=>u!==S.me)}</select></div>
+  <div><label for="${p}card">Business card or photo</label><input id="${p}card" type="file" accept="image/*" ${S.assets?'':'disabled'}></div>
+  </div></fieldset>`;
+}
+function readCap(){const c=S.cap;if(!c||!$('#fCap'))return c;c.place=v('cv_place');c.date=v('cv_date');c.source=v('cv_source');c.with=v('cv_with');
+  c.rows.forEach((r,i)=>{for(const k of['company','contact','designation','phone','email','need','service','priority','value','next','owner']){const el=$('#c'+i+'_'+k);if(el)r[k]=el.value.trim()}});return c}
+const capCount=()=>{const n=S.cap.rows.filter(r=>!r.removed).length;const b=$('#saveCap');if(b)b.textContent=n>1?'Save '+n+' leads':'Save lead'};
+function leads(){
+  if(!S.db)return notReady();
+  const f=S.tab.lf||(S.tab.lf=isMgr()?'all':'mine');
+  const all=[...S.lead.values()].filter(leadSee),open=all.filter(l=>LOPEN.includes(l.status));
+  const rows=(f==='mine'?open.filter(l=>l.owner===S.me):f==='overdue'?open.filter(l=>lOver(l)>0):f==='closed'?all.filter(l=>!LOPEN.includes(l.status)):f==='captured'?all.filter(l=>l.capturedBy===S.me):open).sort((a,b)=>(lOver(b)??-9999)-(lOver(a)??-9999)||b.capturedAt-a.capturedAt);
+  const over=open.filter(l=>lOver(l)>0).length,dueT=open.filter(l=>lOver(l)===0).length;
+  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const conv=all.filter(l=>l.convertedAt>=m0.getTime()).length;
+  const t=(k,l)=>`<a href="#leads" data-a="lf" data-v="${k}" class="${f===k?'on':''}">${l}</a>`;
+  return hero('Leads','Every lead from a visit, call or meeting stays here until it becomes an enquiry or is closed with a reason.',`<div class="kpis"><div><b>${open.length}</b><span>Open leads</span></div><div class="${dueT?'hot':''}"><b>${dueT}</b><span>Follow-ups due today</span></div><div class="${over?'hot':''}"><b>${over}</b><span>Overdue follow-ups</span></div><div><b>${conv}</b><span>Became enquiries this month</span></div></div><div class="row"><a class="btn" href="#capture" style="background:var(--gold);border-color:var(--gold);color:#1b2016">Capture leads from a visit</a></div>`)+`<div class="wrap">
+  <div class="tabs">${t('mine','Mine to follow up')}${t('captured','Captured by me')}${isMgr()?t('all','All open'):''}${t('overdue','Overdue')}${t('closed','Closed')}</div>
+  <div class="row sp" style="margin-bottom:8px"><span class="small muted">Most overdue first.</span><button class="btn g s" data-a="csv" data-k="leads">Export to Excel (CSV)</button></div>
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Lead</th><th>Company</th><th>Need</th><th>Owner</th><th>Priority</th><th>Next follow-up</th><th>Status</th></tr></thead><tbody>${rows.map(l=>{const o=lOver(l);return`<tr class="click" data-go="#l-${esc(l.id)}"><td><a href="#l-${esc(l.id)}">${esc(l.no)}</a><br><span class="small muted">${fmtD(l.capturedAt)}</span></td><td>${esc(l.company)}<br><span class="small muted">${esc(l.contact)}</span></td><td>${esc(String(l.need||'').slice(0,90))}</td><td>${who(l.owner)}</td><td>${esc(l.priority)}</td><td>${LOPEN.includes(l.status)?`${esc(l.nextDate||'')}${o>0?` <span class="pill st-Failed">${o}d overdue</span>`:o===0?' <span class="pill st-Bid-decision-pending">Today</span>':''}`:''}</td><td>${lpill(l.status)}</td></tr>`}).join('')}</tbody></table></div>`:`<div class="card empty"><p class="muted">${f==='overdue'?'Nothing overdue.':'No leads here yet.'}</p><a class="btn" href="#capture">Capture a lead</a></div>`}</div>`;
+}
+function leadView(id){
+  const l=S.lead.get(id);if(!l)return`<div class="wrap"><div class="card empty"><h2>${S.loaded.has('lead')?'Lead not found':'Loading…'}</h2><a href="#leads">Back to leads</a></div></div>`;
+  if(!leadSee(l))return hero(esc(l.no),'')+`<div class="wrap"><div class="card"><p>This lead is being followed up by ${who(l.owner)}.</p></div></div>`;
+  const open=LOPEN.includes(l.status),own=l.owner===S.me,mgr=isMgr(),o=lOver(l),c=cfg();
+  const si=l.status==='Converted to enquiry'?3:l.status==='New'?0:1;
+  const steps=`<div class="steps">${LSTEPS.map((s,i)=>`<span class="${l.status==='Dropped'?(i<=Math.min(1,(l.followups||[]).length)?'done':''):i<si?'done':i===si?'now':''}">${s}</span>`).join('')}${l.status==='Dropped'?'<span class="bad">Closed</span>':''}</div>`;
+  const B=[];
+  if(open&&l.status!=='Drop requested'&&(own||mgr))B.push(`<button class="btn" data-a="followup" data-id="${esc(l.id)}">Log follow-up</button>`,`<button class="btn" data-a="convertLead" data-id="${esc(l.id)}">Log as enquiry</button>`,`<button class="btn g" data-a="passLead" data-id="${esc(l.id)}">Pass to a colleague</button>`,`<button class="btn g" data-a="dropLead" data-id="${esc(l.id)}">Close lead</button>`);
+  const ban=[];
+  if(open&&l.status!=='Drop requested'&&o>0)ban.push(`<div class="box bad"><b>Follow-up overdue by ${o} day${o>1?'s':''}.</b> It was due ${esc(l.nextDate)}.${o>=num(c.leadEscalateDays)?' The BD manager has been alerted.':''}</div>`);
+  if(open&&o===0)ban.push(`<div class="box info"><b>Follow-up due today.</b></div>`);
+  if(l.status==='Drop requested')ban.push(`<div class="box bad"><b>Closure requested</b> by ${who(l.drop?.by)}: ${esc(l.drop?.reason)}. ${esc(l.drop?.comment)}${mgr?`<div class="row" style="margin-top:10px"><button class="btn d s" data-a="dropAns" data-id="${esc(l.id)}" data-v="approved">Confirm closure</button><button class="btn g s" data-a="dropAns" data-id="${esc(l.id)}" data-v="rejected">Keep following up</button></div>`:''}</div>`);
+  if(l.status==='Dropped')ban.push(`<div class="box info"><b>Closed:</b> ${esc(l.drop?.reason)}. ${esc(l.drop?.comment)}</div>`);
+  if(l.enquiryId){const e=S.enq.get(l.enquiryId);ban.push(`<div class="box ok"><b>Logged as enquiry</b> <a href="#e-${esc(l.enquiryId)}">${esc(e?.no||l.enquiryNo||'')}</a>${e?' · '+esc(e.status):''}. The enquiry now carries the customer lock and the activity clock.</div>`)}
+  const hint=open?lockHint(l.company):null;
+  const fu=[...(l.followups||[])].sort((a,b)=>b.at-a.at);
+  const sib=[...S.lead.values()].filter(x=>x.visitId===l.visitId&&x.id!==l.id);
+  return`<div class="hero"><div class="row sp"><div><h1>${esc(l.no)} · ${esc(l.company)}</h1><p>${esc(l.source||'')} · ${esc(l.place)} · ${esc(l.visitDate)} · captured by ${who(l.capturedBy)}</p></div>${lpill(l.status)}</div>${steps}</div>
+  <div class="wrap">${ban.join('')}${hint&&hint.owner!==l.owner?hintHtml(hint):''}<div class="row" style="margin:12px 0 16px">${B.join('')}</div>
+  <div class="grid g2" style="align-items:start"><section><h2>Follow-ups</h2>${fu.length?`<ul class="tl">${fu.map(x=>`<li><div class="h"><b>${esc(x.type)}</b><span>${fmtD(x.date)}</span><span>by ${who(x.by)}</span></div><div style="white-space:pre-wrap">${esc(x.note)}</div>${x.next?`<div class="small"><b>Next follow-up:</b> ${esc(x.next)}</div>`:''}</li>`).join('')}</ul>`:`<p class="muted">No follow-up yet. The first one is due ${esc(l.nextDate||'')}.</p>`}
+   <h2 class="sec">History</h2>${[...(l.audit||[])].reverse().map(x=>`<div class="small">${fmtDT(x.at)} · ${x.by==='system'?'System':who(x.by)} · ${esc(x.action)} ${esc(x.detail)}</div>`).join('')}</section>
+  <aside class="grid" style="gap:12px"><div class="card"><h3>Lead</h3><dl class="kv"><dt>Contact</dt><dd>${esc(l.contact)}${l.designation?'<br><span class="small muted">'+esc(l.designation)+'</span>':''}<br><span class="small">${esc(l.phone)}${l.phone&&l.email?'<br>':''}${esc(l.email)}</span></dd><dt>Need</dt><dd style="white-space:pre-wrap">${esc(l.need)}</dd><dt>Service line</dt><dd>${esc(l.serviceLine||'Not sure yet')}</dd><dt>Priority</dt><dd>${esc(l.priority)}</dd><dt>Rough value</dt><dd>${l.value?esc(fmtM(l.value)):'Unknown'}</dd><dt>Follows up</dt><dd>${who(l.owner)}</dd><dt>Next date</dt><dd>${open?esc(l.nextDate||''):'–'}</dd><dt>Age</dt><dd>${dsince(l.capturedAt)} days</dd>${l.withWho?`<dt>Present</dt><dd>${esc(l.withWho)}</dd>`:''}</dl></div>
+  ${(l.attachments||[]).length?`<div class="card"><h3>Photos</h3>${l.attachments.map(f=>`<a href="/_blob/${encodeURIComponent(f.id)}" target="_blank" rel="noopener"><img src="/_blob/${encodeURIComponent(f.id)}" alt="${esc(f.name)}" style="max-height:180px;border-radius:8px;display:block;margin-bottom:6px"></a>`).join('')}</div>`:''}
+  ${sib.length?`<div class="card"><h3>Other leads from this visit</h3>${sib.map(x=>`<div><a href="#l-${esc(x.id)}">${esc(x.no)}</a> · ${esc(x.company)} · ${esc(x.status)}</div>`).join('')}</div>`:''}
+  </aside></div></div>`;
+}
+function leadReport(){
+  const L=[...S.lead.values()].filter(leadSee);if(!L.length)return'';
+  const ppl=[...new Set(L.map(l=>l.capturedBy))];
+  const avg=a=>a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'–';
+  const closed=L.filter(l=>['Converted to enquiry','Dropped'].includes(l.status)),cv=L.filter(l=>l.status==='Converted to enquiry').length;
+  const byR={};for(const l of L)if(l.status==='Dropped'){const k=l.drop?.reason||'Not recorded';byR[k]=(byR[k]||0)+1}
+  return`<section class="card sec"><div class="row sp"><h2 style="margin:0">Leads from visits and meetings</h2><button class="btn g s" data-a="csv" data-k="leads">CSV</button></div>
+  <p class="small muted">${L.length} leads · ${closed.length?Math.round(cv/closed.length*100):0}% of closed leads became enquiries · average ${avg(L.filter(l=>l.firstFollowAt).map(l=>(l.firstFollowAt-l.capturedAt)/DAY))} days to first follow-up · ${L.filter(l=>lOver(l)>0).length} overdue now</p>
+  <div class="scroll"><table><thead><tr><th class="name">Captured by</th><th class="n">Captured</th><th class="n">Open</th><th class="n">Overdue</th><th class="n">Became enquiries</th><th class="n">Closed</th></tr></thead><tbody>${ppl.map(u=>{const m=L.filter(l=>l.capturedBy===u);return`<tr><td class="name">${who(u)}</td><td class="n">${m.length}</td><td class="n">${m.filter(l=>LOPEN.includes(l.status)).length}</td><td class="n">${m.filter(l=>lOver(l)>0).length}</td><td class="n">${m.filter(l=>l.status==='Converted to enquiry').length}</td><td class="n">${m.filter(l=>l.status==='Dropped').length}</td></tr>`}).join('')}</tbody></table></div>
+  ${Object.keys(byR).length?`<p class="small" style="margin-top:10px"><b>Why leads were closed:</b> ${Object.entries(byR).map(([k,n])=>esc(k)+' ('+n+')').join(', ')}</p>`:''}</section>`;
+}
+
+/* --- accounts --- */
+function accounts(){
+  const t=(S.tab.at||'').toLowerCase();
+  const rows=[...S.acc.values()].filter(accFull).filter(a=>!t||(a.name+' '+(a.site||'')+' '+(a.ntn||'')+' '+(a.domain||'')).toLowerCase().includes(t)).sort((a,b)=>a.name.localeCompare(b.name));
+  return hero('Accounts',`${S.acc.size} accounts · ${S.con.size} contacts`)+`<div class="wrap"><form class="row" data-f="at" style="margin-bottom:12px"><input id="at_t" value="${esc(S.tab.at||'')}" placeholder="Filter by name, site, NTN / CR or domain" style="flex:1"><button class="btn g" data-a="newAcc" type="button">New account</button></form>
+  ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>Sector</th><th>Country</th><th>Locks</th><th>Contacts</th></tr></thead><tbody>${rows.map(a=>{const ls=[...S.enq.values()].filter(e=>e.accountId===a.id&&e.lock?.active&&OPEN.includes(e.status));return`<tr class="click" data-go="#a-${esc(a.id)}"><td><a href="#a-${esc(a.id)}">${esc(a.name)}</a>${a.site?'<br><span class="small muted">'+esc(a.site)+'</span>':''}${a.keyAccount?' <span class="pill st-Qualifying">Key account</span>':''}${a.confidential?' <span class="pill">Confidential</span>':''}</td><td>${esc(a.sector)}</td><td>${esc(a.country)}</td><td>${ls.map(e=>`<div class="small">${esc(e.serviceLine)}: ${who(e.owner)}</div>`).join('')}</td><td class="n">${[...S.con.values()].filter(x=>x.accountId===a.id).length}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="card empty"><p class="muted">No accounts yet. They are created when you log an enquiry or import a list.</p></div>'}</div>`;
+}
+function accView(id){
+  const a=S.acc.get(id);if(!a)return`<div class="wrap"><div class="card empty"><h2>${ready()?'Account not found':'Loading…'}</h2></div></div>`;
+  if(!accFull(a))return hero('Confidential account','')+`<div class="wrap"><p>This account is visible only to named users.</p></div>`;
+  const es=[...S.enq.values()].filter(e=>e.accountId===a.id).sort((x,y)=>y.receivedAt-x.receivedAt);
+  const cs=[...S.con.values()].filter(x=>x.accountId===a.id);
+  const acts=[...S.act.values()].filter(x=>x.accountId===a.id&&full(S.enq.get(x.enquiryId))).sort((p,q)=>(q.date||0)-(p.date||0));
+  const canEd=isMgr()||S.admin||es.some(e=>e.owner===S.me);
+  return hero(esc(a.name),esc([a.site,a.sector,a.country,a.region,a.ntn&&'NTN/CR '+a.ntn,a.domain].filter(Boolean).join(' · ')),`<div class="row">${a.keyAccount?`<span class="lock">Key account · ${who(a.accountManager)}</span>`:''}${canEd?`<button class="btn g s" style="color:#fff;border-color:#c8d3b5" data-a="editAcc" data-id="${esc(a.id)}">Edit account</button>`:''}<a class="btn s" href="#new" data-a="newFor" data-id="${esc(a.id)}">New enquiry for this account</a></div>`)+`<div class="wrap grid g2" style="align-items:start">
+  <section><h2>Enquiries and locks</h2>${es.length?`<div class="list">${es.map(e=>full(e)?`<a class="alert" href="#e-${esc(e.id)}"><i></i><span style="flex:1"><b>${esc(e.no)}</b> · ${esc(e.serviceLine)} ${pill(e.status)}<br><span class="small muted">${who(e.owner)} · ${fmtD(e.receivedAt)}</span></span></a>`:`<div class="alert"><i></i><span>${esc(e.no)} · ${e.lock?.active?lockLine(e):pill(e.status)}</span></div>`).join('')}</div>`:'<p class="muted">No enquiries.</p>'}
+  <h2 class="sec">Contacts</h2>${canEd?`<button class="btn g s" data-a="contact" data-acc="${esc(a.id)}" style="margin-bottom:8px">Add contact</button>`:''}<div class="list">${cs.map(x=>`<div class="card"><div class="row sp"><b>${esc(x.name)}</b><span class="small">${esc(x.role)}${x.primary?' · primary':''}${x.active===false?' · inactive':''}</span></div><div class="small muted">${esc([x.designation,x.department].filter(Boolean).join(', '))}</div><div class="small">${esc(x.email)} · ${esc(x.mobile)}</div>${canEd?`<button class="btn g s" style="margin-top:6px" data-a="contact" data-acc="${esc(a.id)}" data-id="${esc(x.id)}">Edit</button>`:''}</div>`).join('')||'<p class="muted">No contacts.</p>'}</div></section>
+  <section><h2>Account timeline</h2>${acts.length?`<ul class="tl">${acts.map(x=>actItem(x,true)).join('')}</ul>`:'<p class="muted">No activity logged yet.</p>'}
+  <h2 class="sec">Account audit</h2>${(a.audit||[]).slice().reverse().map(x=>`<div class="small">${fmtDT(x.at)} · ${who(x.by)} · ${esc(x.action)} ${esc(x.detail)}</div>`).join('')}</section></div>`;
+}
+
+/* --- search (FR-23) --- */
+function search(){
+  const q=S.q.trim().toLowerCase(),d=digits(q);
+  if(!q)return hero('Search','')+'<div class="wrap"><p class="muted">Type in the search box above.</p></div>';
+  const acc=[...S.acc.values()].filter(a=>(a.name+' '+(a.site||'')+' '+(a.ntn||'')+' '+(a.domain||'')).toLowerCase().includes(q)||sim(q,a.name)>=.8);
+  const con=[...S.con.values()].filter(c=>(c.name+' '+(c.email||'')).toLowerCase().includes(q)||(d.length>=6&&digits(c.mobile).includes(d)));
+  const enq=[...S.enq.values()].filter(e=>e.no.toLowerCase().includes(q)||(e.ref||'').toLowerCase().includes(q));
+  const lds=[...S.lead.values()].filter(l=>(l.no+' '+l.company+' '+l.contact+' '+(l.email||'')).toLowerCase().includes(q)||(d.length>=6&&digits(l.phone).includes(d)));
+  const aLine=a=>{const ls=[...S.enq.values()].filter(e=>e.accountId===a.id&&e.lock?.active&&OPEN.includes(e.status));return accFull(a)?`<a class="alert" href="#a-${esc(a.id)}"><i></i><span><b>${esc(a.name)}</b>${a.site?' · '+esc(a.site):''}<br>${ls.map(lockLine).join(' ')||'<span class="small muted">No active lock</span>'}</span></a>`:`<div class="alert"><i></i><span>A confidential account is locked. Contact your BD manager.</span></div>`};
+  return hero('Search results',`"${esc(S.q)}"`)+`<div class="wrap grid g3" style="align-items:start"><section><h2>Accounts (${acc.length})</h2><div class="list">${acc.slice(0,50).map(aLine).join('')||'<p class="muted">None</p>'}</div></section>
+  <section><h2>Contacts (${con.length})</h2><div class="list">${con.slice(0,50).map(c=>{const a=S.acc.get(c.accountId);return a&&accFull(a)?`<a class="alert" href="#a-${esc(a.id)}"><i></i><span><b>${esc(c.name)}</b> · ${esc(a.name)}<br><span class="small">${esc(c.email)} · ${esc(c.mobile)}</span></span></a>`:''}).join('')||'<p class="muted">None</p>'}</div></section>
+  <section><h2>Enquiries (${enq.length})</h2><div class="list">${enq.slice(0,50).map(e=>full(e)?`<a class="alert" href="#e-${esc(e.id)}"><i></i><span><b>${esc(e.no)}</b> ${pill(e.status)}<br><span class="small">${esc(S.acc.get(e.accountId)?.name||'')}</span></span></a>`:`<div class="alert"><i></i><span>${esc(e.no)} · ${lockLine(e)||pill(e.status)}</span></div>`).join('')||'<p class="muted">None</p>'}</div>
+  <h2 class="sec">Leads (${lds.length})</h2><div class="list">${lds.slice(0,50).map(l=>leadSee(l)?`<a class="alert" href="#l-${esc(l.id)}"><i></i><span><b>${esc(l.no)}</b> ${lpill(l.status)}<br><span class="small">${esc(l.company)} · ${esc(l.contact)}</span></span></a>`:`<div class="alert"><i></i><span>${esc(l.no)} · ${esc(l.company)} · followed up by ${who(l.owner)}</span></div>`).join('')||'<p class="muted">None</p>'}</div></section></div>`;
+}
+
+/* --- reports (FR-21) --- */
+function reports(){
+  const E=[...S.enq.values()].filter(full),c=cfg();
+  const open=E.filter(e=>OPEN.includes(e.status)),conv=E.filter(e=>e.convertedAt),fail=E.filter(e=>e.status==='Failed'),exp=E.filter(e=>e.status==='Expired');
+  const closed=conv.length+fail.length+exp.length,rate=closed?Math.round(conv.length/closed*100):0;
+  const avg=a=>a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'–';
+  const tFirst=E.filter(e=>e.firstContactAt).map(e=>(e.firstContactAt-e.receivedAt)/DAY),tProp=conv.map(e=>(e.convertedAt-e.receivedAt)/DAY);
+  const top=[...open].sort((a,b)=>pkr(b)-pkr(a)).slice(0,10);
+  const months=[];{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);for(let i=5;i>=0;i--){const m=new Date(d.getFullYear(),d.getMonth()-i,1),n=new Date(d.getFullYear(),d.getMonth()-i+1,1);months.push({l:m.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}),a:m.getTime(),b:n.getTime()})}}
+  const inM=(t,m)=>t&&t>=m.a&&t<m.b;
+  const fun=months.map(m=>({l:m.l,r:E.filter(e=>inM(e.receivedAt,m)).length,q:E.filter(e=>inM(e.qualAt,m)).length,c:E.filter(e=>inM(e.convertedAt,m)).length,f:E.filter(e=>inM(e.failedAt,m)||inM(e.expiredAt,m)).length}));
+  const fmax=Math.max(1,...fun.map(f=>f.r));
+  const byR={};for(const e of fail){const k=e.close?.reason||'Not recorded';byR[k]=byR[k]||{n:0,v:0};byR[k].n++;byR[k].v+=pkr(e)}
+  const rmax=Math.max(1,...Object.values(byR).map(x=>x.n));
+  const comp={};for(const e of fail)if(e.close?.competitor)comp[e.close.competitor]=(comp[e.close.competitor]||0)+1;
+  const sec={};for(const e of fail)sec[e.sector||'Other']=(sec[e.sector||'Other']||0)+1;
+  const owners=[...new Set(E.map(e=>e.owner))];
+  const wk=[];{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));for(let i=7;i>=0;i--){const a=d.getTime()-i*7*DAY;wk.push({a,b:a+7*DAY,l:new Date(a).toLocaleDateString('en-GB',{day:'numeric',month:'short'})})}}
+  const A=[...S.act.values()].filter(a=>full(S.enq.get(a.enquiryId)));
+  const accCount={};for(const a of A)if(a.date>=wk[0].a)accCount[a.accountId]=(accCount[a.accountId]||0)+1;
+  const fresh=open.filter(e=>e.lock?.active&&lk(e).idle<14).length,o4=open.length?Math.round(fresh/open.length*100):0;
+  const rp=e=>`<a href="#e-${esc(e.id)}">${esc(e.no)}</a>`;
+  return hero('Executive dashboard',`${fmtM(open.reduce((s,e)=>s+pkr(e),0))} open across ${open.length} enquiries · ${rate}% converted of those closed`,`<div class="kpis"><div class="hot"><b>${esc(fmtM(open.reduce((s,e)=>s+pkr(e),0)).replace('PKR ',''))}</b><span>Open enquiry value (PKR)</span></div><div><b>${rate}%</b><span>Conversion rate (${conv.length} of ${closed} closed)</span></div><div><b>${avg(tFirst)}</b><span>Avg days to first contact (target ≤ 2)</span></div><div><b>${avg(tProp)}</b><span>Avg days to proposal</span></div><div><b>${o4}%</b><span>Open locks active in last 14 days (target ≥ 90%)</span></div></div>`)+`<div class="wrap">
+  <div class="grid g2" style="align-items:start"><section class="card"><div class="row sp"><h2 style="margin:0">Top 10 open enquiries by value</h2><button class="btn g s" data-a="csv" data-k="top">CSV</button></div>${top.length?`<div class="bars" style="margin-top:12px">${top.map(e=>`<div class="brow"><span>${rp(e)}<br><span class="small muted">${esc(S.acc.get(e.accountId)?.name||'')}</span></span><div class="bar gd" style="width:${Math.max(2,pkr(e)/Math.max(1,pkr(top[0]))*100)}%"></div><span class="n">${esc(fmtM(pkr(e)).replace('PKR ',''))}</span></div>`).join('')}</div>`:'<p class="muted">No open enquiries.</p>'}</section>
+  <section class="card"><div class="row sp"><h2 style="margin:0">Conversion funnel by month</h2><button class="btn g s" data-a="csv" data-k="funnel">CSV</button></div><p class="small muted">Received, qualified, converted and failed or expired.</p><div class="bars">${fun.map(f=>`<div class="brow"><span>${esc(f.l)}</span><div style="display:grid;gap:3px"><div class="bar" style="width:${f.r/fmax*100}%" title="Received ${f.r}"></div><div class="bar gd" style="width:${f.q/fmax*100}%" title="Qualified ${f.q}"></div><div class="bar" style="width:${f.c/fmax*100}%;background:var(--ok)" title="Converted ${f.c}"></div><div class="bar rd" style="width:${f.f/fmax*100}%" title="Failed ${f.f}"></div></div><span class="n small">${f.r} · ${f.q} · ${f.c} · ${f.f}</span></div>`).join('')}</div><p class="small muted" style="margin-top:8px">Bars from top: received (olive), qualified (gold), converted (green), failed (red).</p></section></div>
+  <div class="grid g2 sec" style="align-items:start"><section class="card"><div class="row sp"><h2 style="margin:0">Failure analysis</h2><button class="btn g s" data-a="csv" data-k="fail">CSV</button></div>${fail.length?`<div class="bars" style="margin-top:12px">${Object.entries(byR).sort((a,b)=>b[1].n-a[1].n).map(([k,x])=>`<div class="brow"><span>${esc(k)}</span><div class="bar rd" style="width:${x.n/rmax*100}%"></div><span class="n">${x.n}</span></div>`).join('')}</div><p class="small" style="margin-top:10px"><b>Competitors:</b> ${Object.entries(comp).map(([k,n])=>esc(k)+' ('+n+')').join(', ')||'none recorded'}<br><b>By sector:</b> ${Object.entries(sec).map(([k,n])=>esc(k)+' ('+n+')').join(', ')}<br><b>Value lost:</b> ${esc(fmtM(fail.reduce((s,e)=>s+pkr(e),0)))}</p>`:'<p class="muted">No failed enquiries yet.</p>'}</section>
+  <section class="card"><h2>Speed by owner</h2>${owners.length?`<div class="scroll"><table><thead><tr><th>Owner</th><th class="n">Open</th><th class="n">Days to first contact</th><th class="n">Days to proposal</th></tr></thead><tbody>${owners.map(o=>{const m=E.filter(e=>e.owner===o);return`<tr><td>${who(o)}</td><td class="n">${m.filter(e=>OPEN.includes(e.status)).length}</td><td class="n">${avg(m.filter(e=>e.firstContactAt).map(e=>(e.firstContactAt-e.receivedAt)/DAY))}</td><td class="n">${avg(m.filter(e=>e.convertedAt).map(e=>(e.convertedAt-e.receivedAt)/DAY))}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="muted">No data yet.</p>'}</section></div>
+  <section class="card sec"><div class="row sp"><h2 style="margin:0">Activity per owner per week</h2><button class="btn g s" data-a="csv" data-k="activity">CSV</button></div><div class="scroll" style="margin-top:10px"><table><thead><tr><th class="name">Owner</th>${wk.map(w=>`<th class="n">${esc(w.l)}</th>`).join('')}</tr></thead><tbody>${[...new Set(A.map(a=>a.by))].map(u=>`<tr><td class="name">${who(u)}</td>${wk.map(w=>{const n=A.filter(a=>a.by===u&&a.date>=w.a&&a.date<w.b).length;return`<td class="n" style="${n?'font-weight:700':'color:var(--muted)'}">${n}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="9" class="muted">No activity logged yet.</td></tr>`}</tbody></table></div>
+  <h3 class="sec">Most active accounts, last 8 weeks</h3>${Object.entries(accCount).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,n])=>`<div class="small">${esc(S.acc.get(k)?.name||'')}: ${n} interactions</div>`).join('')||'<p class="small muted">None</p>'}</section>
+  ${leadReport()}
+  <div class="row sec"><button class="btn g" data-a="csv" data-k="register">Export the enquiry register</button><button class="btn g" data-a="csv" data-k="locks">Export the lock register</button></div></div>`;
+}
+
+/* --- audit (FR-22) --- */
+function auditView(){
+  const t=(S.tab.au||'').toLowerCase();
+  const rows=auditRows().filter(r=>!t||(r.ref+' '+r.action+' '+r.detail).toLowerCase().includes(t)).slice(0,400);
+  return hero('Audit trail','Every change to enquiries, locks and accounts. Nothing is deleted; records are closed or archived.')+`<div class="wrap"><form class="row" data-f="au" style="margin-bottom:12px"><input id="au_t" value="${esc(S.tab.au||'')}" placeholder="Filter by record, action or detail" style="flex:1"><button class="btn g" type="button" data-a="csv" data-k="audit">Export to Excel (CSV)</button></form>
+  <div class="scroll"><table class="stack"><thead><tr><th>When</th><th>Record</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${fmtDT(r.at)}</td><td>${r.href?`<a href="${r.href}">${esc(r.ref)}</a>`:esc(r.ref)}</td><td>${r.by==='system'?'System':who(r.by)}</td><td>${esc(r.action)}</td><td>${esc(r.detail)}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">No audit entries yet.</td></tr>'}</tbody></table></div><p class="small muted">Showing up to 400 entries; export for the full trail.</p></div>`;
+}
+function auditRows(){const R=[];for(const e of S.enq.values())if(full(e))for(const x of e.audit||[])R.push({...x,ref:e.no,href:'#e-'+e.id});for(const a of S.acc.values())if(accFull(a))for(const x of a.audit||[])R.push({...x,ref:a.name,href:'#a-'+a.id});for(const l of S.lead.values())if(leadSee(l))for(const x of l.audit||[])R.push({...x,ref:l.no,href:'#l-'+l.id});for(const x of S.cfgAudit||[])R.push({...x,ref:'Settings'});return R.sort((a,b)=>b.at-a.at)}
+
+/* --- import (FR-24) --- */
+function importView(){
+  const P=S.imp;
+  return hero('Import accounts and contacts','Paste rows copied from Excel, with a header row. Duplicates are flagged before anything is saved.')+`<div class="wrap">
+  <form data-f="impParse" data-keep class="card"><label for="imp_t">Rows from Excel (tab or comma separated)</label><textarea id="imp_t" style="min-height:160px" placeholder="Account	Site	NTN	Sector	Country	Region	Domain	Contact	Designation	Department	Email	Mobile	Role">${esc(S.impText||'')}</textarea>
+  <p class="small muted">Recognised columns: Account, Site, NTN (or CR), Sector, Country, Region, Domain, Contact, Designation, Department, Email, Mobile, Role, Key account manager is set later on each account.</p><div class="row"><button class="btn" type="submit">Check rows</button><label class="btn g" for="imp_file">Or choose a CSV file<input type="file" id="imp_file" accept=".csv,text/csv,.txt" hidden></label></div></form>
+  ${P?`<section class="sec"><div class="row sp"><h2 style="margin:0">${P.rows.length} rows checked</h2><div class="row"><span class="small muted">${P.rows.filter(r=>r.dup).length} possible duplicates are unticked</span><button class="btn" data-a="impRun">Import ticked rows</button></div></div>
+  <div class="scroll"><table class="stack"><thead><tr><th></th><th>Account</th><th>Site</th><th>Contact</th><th>Email</th><th>Check</th></tr></thead><tbody>${P.rows.map((r,i)=>`<tr><td><input type="checkbox" id="imp_${i}" ${r.ok?'checked':''} aria-label="Import row ${i+1}"></td><td>${esc(r.account)}</td><td>${esc(r.site)}</td><td>${esc(r.contact)}</td><td>${esc(r.email)}</td><td class="small">${r.dup?`<span style="color:var(--danger)">${esc(r.dup)}</span>`:r.err?`<span style="color:var(--danger)">${esc(r.err)}</span>`:'New'}</td></tr>`).join('')}</tbody></table></div></section>`:''}</div>`;
+}
+function parseRows(txt){
+  const L=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(L.length<2)return[];
+  const sep=L[0].includes('\t')?'\t':',';
+  const split=l=>{if(sep==='\t')return l.split('\t');const o=[];let c='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'&&l[i+1]==='"'){c+='"';i++}else if(ch==='"')q=false;else c+=ch}else if(ch==='"')q=true;else if(ch===','){o.push(c);c=''}else c+=ch}o.push(c);return o};
+  const H=split(L[0]).map(h=>h.trim().toLowerCase());
+  const key=h=>/account|company|customer/.test(h)?'account':/site|plant/.test(h)?'site':/ntn|cr\b|cr no/.test(h)?'ntn':/sector/.test(h)?'sector':/country/.test(h)?'country':/region/.test(h)?'region':/domain/.test(h)?'domain':/designation|title/.test(h)?'designation':/department|dept/.test(h)?'department':/mail/.test(h)?'email':/mobile|phone|cell/.test(h)?'mobile':/role/.test(h)?'role':/contact|name/.test(h)?'contact':'';
+  const K=H.map(key);
+  const out=[],seen=[];
+  for(const l of L.slice(1)){const v=split(l),r={};K.forEach((k,i)=>{if(k&&!r[k])r[k]=(v[i]||'').trim()});
+    if(!r.account){r.err='No account name';out.push(r);continue}
+    const ex=[...S.acc.values()].find(a=>(r.ntn&&a.ntn&&a.ntn.replace(/\W/g,'')===r.ntn.replace(/\W/g,''))||(sim(r.account,a.name)>=.88&&(!r.site||!a.site||sim(r.site,a.site)>=.75)));
+    const exC=r.email&&[...S.con.values()].find(c=>c.email&&c.email.toLowerCase()===r.email.toLowerCase());
+    const inF=seen.find(s=>sim(s.account,r.account)>=.88&&(s.site||'')===(r.site||'')&&(!r.email||s.email===r.email));
+    r.match=ex?.id;r.dup=exC?'Contact already exists':inF?'Repeated in this file':'';
+    if(ex&&!r.dup)r.note='Adds to existing account '+ex.name;
+    r.ok=!r.dup;seen.push(r);out.push(r);
+  }
+  return out;
+}
+
+/* --- settings (configuration without code) --- */
+function settings(){
+  const c=cfg(),ad=S.admin;const dis=ad?'':'disabled';
+  const n=(k,l,h)=>`<div><label for="s_${k}">${l}</label><input id="s_${k}" inputmode="decimal" value="${esc(c[k])}" ${dis}>${h?`<div class="small muted">${h}</div>`:''}</div>`;
+  const ta=(k,l)=>`<div><label for="s_${k}">${l}</label><textarea id="s_${k}" ${dis}>${esc((c[k]||[]).join('\n'))}</textarea></div>`;
+  return hero('Settings',ad?'Lock rules, reminders, thresholds and lists. Changes apply to everyone at once.':'Only Editors of this page can change settings. You can read them here.')+`<div class="wrap">
+  <form data-f="settings" data-keep>
+  <fieldset><legend>Customer locking</legend><div class="fgrid">
+   <div><label for="s_lockScope">Lock scope (BR-01)</label><select id="s_lockScope" ${dis}>${opts([['service','Account + service line'],['account','Whole account']],c.lockScope)}</select></div>
+   ${n('warnDays','Inactivity warning after (days)')}${n('releaseDays','Release to manager queue after (days)')}${n('maxLockDays','Maximum lock period (days)')}${n('extDays','Extension length (days)')}${n('lockNearDays','Warn before lock limit (days)')}${n('disputeDays','Dispute decision within (working days)')}</div></fieldset>
+  <fieldset><legend>Reminders and escalation</legend><div class="fgrid">${n('firstContactDays','First contact reminder (working days)')}${n('escalateDays','Escalate to BD manager (working days)')}${n('handoverDays','Proposal handover reminder (working days)')}${n('bidReminderDays','Bid approval reminder (working days)')}</div></fieldset>
+  <fieldset><legend>Leads from visits</legend><div class="fgrid">${n('leadFirstDays','Default first follow-up (working days)')}${n('leadEscalateDays','Escalate an overdue lead to the BD manager after (days)')}${n('leadStaleDays','Flag a lead still open after (days)')}</div></fieldset>
+  <fieldset><legend>Bid / no-bid approval thresholds</legend><div class="fgrid">${n('bdLimit','BD / sales manager approves up to (PKR)')}${n('evpLimit','EVP approves up to (PKR)','Above this, any KSA enquiry or a confidential account: CEO.')}${n('sarToPkr','SAR to PKR rate for reporting')}</div></fieldset>
+  <fieldset><legend>Lists</legend><div class="fgrid">${ta('serviceLines','Service lines')}${ta('sources','Source channels')}${ta('sectors','Sectors (segments)')}${ta('regions','Regions')}${ta('reasons','Failure reason codes')}${ta('leadSources','Lead sources')}${ta('dropReasons','Lead closure reasons')}</div></fieldset>
+  ${ad?'<button class="btn" type="submit">Save settings</button>':''}</form>
+  <fieldset class="sec"><legend>Team and roles</legend><p class="small muted">Roles decide who approves, transfers and sees what. Anyone not listed works as an Enquiry Owner. The page owner is CEO unless set otherwise. Contributor access or higher on the share menu is needed to save anything.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>Person</th><th>Role</th><th>Segments (managers)</th><th></th></tr></thead><tbody>${Object.entries(S.roles).map(([u,r])=>`<tr><td>${who(u)}</td><td>${esc(ROLES[r.role]||r.role)}</td><td>${esc((r.segments||[]).join(', ')||'All')}</td><td>${ad?`<button class="btn g s" data-a="roleDel" data-u="${esc(u)}">Remove</button>`:''}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">No one added yet.</td></tr>'}</tbody></table></div>
+   ${ad?`<form data-f="role" class="fgrid sec"><div><label for="r_q">Find a colleague</label><input id="r_q" placeholder="Type a name" autocomplete="off"><div id="rSug"></div><input type="hidden" id="r_u"></div><div><label for="r_role">Role</label><select id="r_role">${opts(Object.entries(ROLES))}</select></div><div><label for="r_seg">Segments (managers, optional)</label><select id="r_seg" multiple style="min-height:100px">${opts(c.sectors)}</select></div><div style="align-self:end"><button class="btn" type="submit">Add or update</button></div></form>`:''}</fieldset>
+  <fieldset><legend>Auto-assignment by segment and region (FR-08)</legend><p class="small muted">Key accounts route to their account manager first. Then the first matching rule below. Otherwise the person who logs the enquiry owns it.</p>
+   ${(c.routing||[]).map((r,i)=>`<div class="row" style="margin-bottom:6px"><span>${esc(r.sector||'Any sector')} · ${esc(r.region||'Any region')} → ${who(r.uid)}</span>${ad?`<button class="btn g s" data-a="routeDel" data-i="${i}">Remove</button>`:''}</div>`).join('')||'<p class="small">No rules yet.</p>'}
+   ${ad?`<form data-f="route" class="fgrid"><div><label for="ro_sec">Sector</label><select id="ro_sec">${opts(c.sectors,'','Any')}</select></div><div><label for="ro_rg">Region</label><select id="ro_rg">${opts(c.regions,'','Any')}</select></div><div><label for="ro_u">Owner</label><select id="ro_u">${peopleOpts('')}</select></div><div style="align-self:end"><button class="btn g" type="submit">Add rule</button></div></form>`:''}</fieldset>
+  <p class="small muted">Not available in this version: Microsoft 365 sign-in and Outlook email capture, email notifications (alerts show in the app), receiving the public website form, and PDF export.</p></div>`;
+}
+after.settings=()=>{const q=$('#r_q');if(!q)return;let t;q.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(async()=>{const box=$('#rSug');if(!S.user?.search){box.innerHTML='<p class="small muted">People search is not available here.</p>';return}try{const r=await S.user.search(q.value);const hits=Array.isArray(r)?r:(r?.results||r?.hits||[]);box.innerHTML=`<div class="sug">${hits.slice(0,8).map(h=>`<button type="button" data-a="pickUser" data-u="${esc(h.id)}" data-n="${esc(h.name||'')}">${esc(h.name||'Someone')}</button>`).join('')||'<p class="small muted" style="padding:8px">No match</p>'}</div>`}catch{box.innerHTML=''}},250)});q.addEventListener('focus',()=>q.dispatchEvent(new Event('input')))};
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');let dlgState=null;
+function openDlg(name,arg){const html=DLG[name](arg);if(!html)return;dlgState={name,arg};dlg.innerHTML=html;if(!dlg.open)dlg.showModal();fillNames();$('input,select,textarea',dlg)?.focus()}
+function closeDlg(){dlgState=null;dlg.close()}
+dlg.addEventListener('close',()=>{dlgState=null;if(S.pend)render(true)});
+const dh=t=>`<div class="dh"><h2 style="margin:0">${t}</h2><button type="button" class="x" data-a="closeDlg" aria-label="Close">×</button></div>`;
+const DLG={
+  activity:id=>{const e=S.enq.get(id);const tech=myRole()==='tech'&&e.owner!==S.me;return`<form data-f="activity" data-id="${esc(id)}">${dh('Log activity · '+esc(e.no))}<div class="fgrid">
+   <div><label for="a_type" class="req">Type</label><select id="a_type">${opts(tech?['Clarification','Note','MoM']:ACT_TYPES)}</select></div>
+   <div><label for="a_date" class="req">Date and time</label><input id="a_date" type="datetime-local" value="${(()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)})()}"></div>
+   <div class="full"><label for="a_att">Attendees</label><input id="a_att" placeholder="Names, customer and OLIVE TS"></div>
+   <div class="full"><label for="a_sum" class="req">Summary</label><textarea id="a_sum"></textarea></div>
+   <div class="full"><label for="a_next">Next step</label><input id="a_next"></div>
+   <div class="full"><label for="a_loc">Location (site visits)</label><input id="a_loc" placeholder="Plant or site name"></div>
+   <div class="full"><label for="a_actions">Action items, one per line: what | owner | due date</label><textarea id="a_actions" placeholder="Send revised scope | me | ${today()}"></textarea><div class="small muted">Owner can be "me" or a person's name as listed under Settings. Due date as YYYY-MM-DD.</div></div>
+   <div class="full"><label for="a_files">Photos and documents</label><input id="a_files" type="file" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt,.csv" ${S.assets?'':'disabled'}></div>
+  </div><div class="row" style="margin-top:14px"><button class="btn" type="submit">Save activity</button><span class="small muted">Saving resets the ${cfg().releaseDays}-day inactivity clock.</span></div></form>`},
+  comment:aid=>`<form data-f="comment" data-act="${esc(aid)}">${dh('Add a comment')}<label for="cm_t">Comment</label><textarea id="cm_t"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Post</button></div></form>`,
+  closeReq:id=>`<form data-f="closeReq" data-id="${esc(id)}">${dh('Close as failed')}<p class="small muted">A BD manager reviews every failed closure.</p><div class="fgrid"><div><label for="cl_r" class="req">Reason code</label><select id="cl_r">${opts(cfg().reasons,'','Choose')}</select></div><div><label for="cl_c">Competitor (if lost)</label><input id="cl_c"></div><div class="full"><label for="cl_m" class="req">Comment</label><textarea id="cl_m"></textarea></div></div><div class="row" style="margin-top:12px"><button class="btn d" type="submit">${isMgr()?'Close as failed':'Request closure'}</button></div></form>`,
+  transfer:id=>{const e=S.enq.get(id);return`<form data-f="transfer" data-id="${esc(id)}">${dh('Transfer lock · '+esc(e.no))}<p>Current owner: ${who(e.owner)}. The full history moves with the record.</p><label for="tr_u" class="req">New owner</label><select id="tr_u">${peopleOpts('',u=>u!==e.owner)}</select><label for="tr_r" class="req" style="margin-top:10px">Reason</label><textarea id="tr_r"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Transfer</button></div></form>`},
+  reassign:id=>{const e=S.enq.get(id);return`<form data-f="reassign" data-id="${esc(id)}">${dh('Reassign from queue · '+esc(e.no))}<p class="small muted">A new lock starts for the chosen owner if no one else has locked this customer since.</p><label for="ra_u" class="req">Owner</label><select id="ra_u">${peopleOpts(e.owner)}</select><label for="ra_r" style="margin-top:10px" class="req">Reason</label><textarea id="ra_r"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Reassign and lock</button></div></form>`},
+  extend:id=>{const e=S.enq.get(id),n=(e.lock?.extensions||[]).length,ok=n===0?isMgr():['evp','ceo'].includes(myRole());return`<form data-f="extend" data-id="${esc(id)}">${dh('Extend lock · '+esc(e.no))}${ok?`<p>${n===0?'First extension: BD manager approval.':'Further extension: EVP Technical Services approval.'}</p><div class="fgrid"><div><label for="ex_d">Days</label><input id="ex_d" inputmode="numeric" value="${esc(cfg().extDays)}"></div><div class="full"><label for="ex_r" class="req">Written reason</label><textarea id="ex_r"></textarea></div></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">Extend</button></div>`:`<p>This lock has been extended already. A further extension needs the EVP Technical Services.</p>`}</form>`},
+  dispute:id=>`<form data-f="dispute" data-id="${esc(id)}">${dh('Raise a lock dispute')}<p class="small muted">The BD manager decides within ${cfg().disputeDays} working days; disputes between segments go to the EVP Technical Services.</p><label for="dp_c" class="req">Your claim</label><textarea id="dp_c" placeholder="Why this customer should be yours"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Raise dispute</button></div></form>`,
+  bidReq:({id,v})=>{const e=S.enq.get(id);return`<form data-f="bidReq" data-id="${esc(id)}" data-v="${esc(v)}">${dh('Request '+esc(v)+' decision')}<p>Approver: <b>${esc(tierLabel[approverTier(e)])}</b> (estimated ${esc(fmtM(pkr(e)))}).</p><label for="br_n" class="req">Justification</label><textarea id="br_n"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Send for approval</button></div></form>`},
+  bidAns:({id,v})=>`<form data-f="bidAns" data-id="${esc(id)}" data-v="${esc(v)}">${dh(v==='approved'?'Approve':'Send back')}<label for="ba_n">${v==='approved'?'Comment (optional)':'Reason'}</label><textarea id="ba_n"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Confirm</button></div></form>`,
+  closeAns:({id,v})=>`<form data-f="closeAns" data-id="${esc(id)}" data-v="${esc(v)}">${dh(v==='approved'?'Confirm failed closure':'Keep the enquiry open')}<label for="ca_n">Review comment</label><textarea id="ca_n"></textarea><div class="row" style="margin-top:12px"><button class="btn ${v==='approved'?'d':''}" type="submit">Confirm</button></div></form>`,
+  handover:({id,v})=>`<form data-f="handover" data-id="${esc(id)}" data-v="${esc(v)}">${dh(v==='accept'?'Accept handover':'Return handover')}<label for="ho_n" ${v==='return'?'class="req"':''}>${v==='accept'?'Note (optional)':'Reason for return'}</label><textarea id="ho_n"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Confirm</button></div></form>`,
+  disputeAns:({id,d,v})=>`<form data-f="disputeAns" data-id="${esc(id)}" data-d="${esc(d)}" data-v="${esc(v)}">${dh(v==='upheld'?'Uphold and transfer the lock':'Reject the claim')}<label for="da_n" class="req">Decision note</label><textarea id="da_n"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Confirm</button></div></form>`,
+  convert:id=>{const e=S.enq.get(id);return`<form data-f="convert" data-id="${esc(id)}">${dh('Convert to proposal · '+esc(e.no))}<p>This creates a proposal record carrying the account, contacts, documents, MoMs and history, and notifies the Proposal team and BD manager. The lock stays with ${who(e.owner)}.</p><label for="cv_n">Handover note</label><textarea id="cv_n"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Convert</button></div></form>`},
+  changePoc:id=>{const e=S.enq.get(id),cs=[...S.con.values()].filter(x=>x.accountId===e.accountId&&x.id!==e.pocId&&x.active!==false);return`<form data-f="changePoc" data-id="${esc(id)}">${dh('Change primary POC')}${cs.length?`<label for="cp_c" class="req">New primary POC</label><select id="cp_c">${opts(cs.map(x=>[x.id,x.name+' · '+(x.designation||'')]))}</select><label for="cp_r" class="req" style="margin-top:10px">Reason</label><textarea id="cp_r"></textarea><div class="row" style="margin-top:12px"><button class="btn" type="submit">Change</button></div>`:'<p>Add another contact first.</p>'}</form>`},
+  contact:({acc,id})=>{const x=id?S.con.get(id):{};return`<form data-f="contact" data-acc="${esc(acc)}" data-id="${esc(id||'')}">${dh(id?'Edit contact':'Add contact')}<div class="fgrid"><div><label for="c_n" class="req">Name</label><input id="c_n" value="${esc(x.name||'')}"></div><div><label for="c_d">Designation</label><input id="c_d" value="${esc(x.designation||'')}"></div><div><label for="c_dep">Department</label><input id="c_dep" value="${esc(x.department||'')}"></div><div><label for="c_e">Email</label><input id="c_e" type="email" value="${esc(x.email||'')}"></div><div><label for="c_m">Mobile</label><input id="c_m" type="tel" value="${esc(x.mobile||'')}"></div><div><label for="c_r">Role</label><select id="c_r">${opts(C_ROLES,x.role)}</select></div>${id?`<div class="full"><label class="check"><input type="checkbox" id="c_act" ${x.active!==false?'checked':''}> Active</label></div>`:''}</div><div class="row" style="margin-top:12px"><button class="btn" type="submit">Save contact</button></div></form>`},
+  editAcc:id=>{const a=id?S.acc.get(id):{},c=cfg();return`<form data-f="editAcc" data-id="${esc(id||'')}">${dh(id?'Edit account':'New account')}<div class="fgrid"><div class="full"><label for="ea_n" class="req">Legal name</label><input id="ea_n" value="${esc(a.name||'')}"></div><div><label for="ea_s">Site / plant</label><input id="ea_s" value="${esc(a.site||'')}"></div><div><label for="ea_ntn">NTN or CR</label><input id="ea_ntn" value="${esc(a.ntn||'')}"></div><div><label for="ea_sec">Sector</label><select id="ea_sec">${opts(c.sectors,a.sector)}</select></div><div><label for="ea_c">Country</label><select id="ea_c">${opts(['Pakistan','KSA'],a.country)}</select></div><div><label for="ea_r">Region</label><select id="ea_r">${opts(c.regions,a.region,'Choose')}</select></div><div><label for="ea_d">Email domain</label><input id="ea_d" value="${esc(a.domain||'')}"></div>${isMgr()?`<div class="full"><label class="check"><input type="checkbox" id="ea_k" ${a.keyAccount?'checked':''}> Key account, routed to its account manager (BR-09)</label></div><div><label for="ea_am">Account manager</label><select id="ea_am"><option value="">None</option>${peopleOpts(a.accountManager)}</select></div>`:''}<div class="full"><label class="check"><input type="checkbox" id="ea_cf" ${a.confidential?'checked':''}> Confidential account</label></div></div><div class="row" style="margin-top:12px"><button class="btn" type="submit">Save account</button></div></form>`},
+  editEnq:id=>{const e=S.enq.get(id),c=cfg();return`<form data-f="editEnq" data-id="${esc(id)}">${dh('Edit '+esc(e.no))}<div class="fgrid"><div class="full"><label for="ee_d" class="req">Description</label><textarea id="ee_d">${esc(e.description)}</textarea></div><div><label for="ee_rg">Region</label><select id="ee_rg">${opts(c.regions,e.region)}</select></div><div><label for="ee_dd">Expected decision date</label><input id="ee_dd" type="date" value="${esc(e.decisionDate||'')}"></div><div><label for="ee_ref">Reference</label><input id="ee_ref" value="${esc(e.ref||'')}"></div><div class="full"><label class="check"><input type="checkbox" id="ee_cf" ${e.confidential?'checked':''}> Confidential</label></div></div><p class="small muted">Service line and account are part of the lock. To change them, close this enquiry as duplicate and log a new one.</p><div class="row" style="margin-top:12px"><button class="btn" type="submit">Save</button></div></form>`},
+  followup:id=>{const l=S.lead.get(id);return`<form data-f="followup" data-id="${esc(id)}">${dh('Log follow-up · '+esc(l.no))}<div class="fgrid"><div><label for="fu_t">How</label><select id="fu_t">${opts(['Call','Email','WhatsApp / message','Meeting','Visit'])}</select></div><div><label for="fu_d">Date</label><input id="fu_d" type="date" value="${today()}"></div><div class="full"><label for="fu_n" class="req">What happened</label><textarea id="fu_n"></textarea></div><div><label for="fu_x" class="req">Next follow-up by</label><input id="fu_x" type="date" value="${addWd(3)}"></div></div><p class="small muted">If the customer now has a real requirement, save this and press Log as enquiry.</p><div class="row" style="margin-top:12px"><button class="btn" type="submit">Save follow-up</button></div></form>`},
+  passLead:id=>{const l=S.lead.get(id);return`<form data-f="passLead" data-id="${esc(id)}">${dh('Pass lead to a colleague')}<label for="pl_u" class="req">Colleague</label><select id="pl_u"><option value="">Choose</option>${peopleOpts('',u=>u!==l.owner)}</select><label for="pl_d" style="margin-top:10px" class="req">They follow up by</label><input id="pl_d" type="date" value="${esc(l.nextDate&&pday(l.nextDate)>=pday(today())?l.nextDate:addWd(2))}"><label for="pl_r" style="margin-top:10px" class="req">Note for them</label><textarea id="pl_r"></textarea><p class="small muted">People appear once the admin adds them under Settings.</p><div class="row" style="margin-top:12px"><button class="btn" type="submit">Pass lead</button></div></form>`},
+  dropLead:id=>`<form data-f="dropLead" data-id="${esc(id)}">${dh('Close lead')}<p class="small muted">${isMgr()?'The person who captured it will be told why.':'A BD manager confirms every closed lead, and the person who captured it is told why.'}</p><label for="dl_r" class="req">Reason</label><select id="dl_r">${opts(cfg().dropReasons,'','Choose')}</select><label for="dl_c" class="req" style="margin-top:10px">Comment</label><textarea id="dl_c"></textarea><div class="row" style="margin-top:12px"><button class="btn d" type="submit">${isMgr()?'Close lead':'Request closure'}</button></div></form>`,
+  dropAns:({id,v})=>`<form data-f="dropAns" data-id="${esc(id)}" data-v="${esc(v)}">${dh(v==='approved'?'Confirm lead closure':'Keep following up')}<label for="da2_n">Comment</label><textarea id="da2_n"></textarea>${v==='rejected'?`<label for="da2_x" style="margin-top:10px">Next follow-up by</label><input id="da2_x" type="date" value="${addWd(2)}">`:''}<div class="row" style="margin-top:12px"><button class="btn" type="submit">Confirm</button></div></form>`,
+  ask:({t,ok})=>`<div class="dl">${dh('Please confirm')}<p>${esc(t)}</p><div class="row"><button class="btn" data-a="askYes">${esc(ok||'Confirm')}</button><button class="btn g" data-a="closeDlg">Cancel</button></div></div>`
+};
+let askFn=null;const ask=(t,fn,ok)=>{askFn=fn;openDlg('ask',{t,ok})};
+const v=i=>($('#'+i)?.value||'').trim();
+
+/* ---------- form handlers ---------- */
+const F={
+  newEnq:()=>saveNew(),
+  ef:()=>{},at:()=>{},au:()=>{},
+  activity:async(f)=>{
+    const e=S.enq.get(f.dataset.id);if(!v('a_sum')){toast('Add a summary.');return}
+    const typ=v('a_type'),d=new Date(v('a_date')).getTime()||now();
+    const acts=lines(v('a_actions').replace(/,/g,'\u0001')).map(l=>l.replace(/\u0001/g,',')).map(l=>{const[t,o,du]=l.split('|').map(s=>(s||'').trim());let uid=S.me;if(o&&!/^me$/i.test(o)){const m=team().find(u=>nm(u).toLowerCase()===o.toLowerCase());uid=m||S.me}return{id:rid(),text:t,owner:uid,ownerText:o||'',due:/^\d{4}-\d{2}-\d{2}$/.test(du||'')?du:'',status:'open'}}).filter(x=>x.text);
+    f.querySelector('[type=submit]').disabled=true;
+    await guard(async()=>{
+      const files=await uploadFiles($('#a_files')?.files);const id=rid();
+      await put('activities',id,{id,enquiryId:e.id,accountId:e.accountId,type:typ,date:d,attendees:v('a_att'),summary:v('a_sum'),next:v('a_next'),location:v('a_loc'),actions:acts,attachments:files,comments:[],by:S.me,at:now()});
+      const p={lock:{...e.lock,lastActivity:now()}};
+      if(CONTACT_TYPES.includes(typ)&&!e.firstContactAt)p.firstContactAt=Math.min(d,now());
+      if(e.status==='New'&&CONTACT_TYPES.includes(typ))p.status='In contact';
+      if(!e.lock?.active)delete p.lock;
+      await patch('enquiries',e.id,p,audit('Activity logged',typ));
+      closeDlg();
+    },'Activity saved. Lock clock reset.');
+  },
+  comment:async(f)=>{const a=S.act.get(f.dataset.act);if(!v('cm_t'))return;await guard(async()=>{await patch('activities',a.id,{comments:[...(a.comments||[]),{by:S.me,at:now(),text:v('cm_t')}]});const e=S.enq.get(a.enquiryId);if(e?.lock?.active&&OPEN.includes(e.status))await patch('enquiries',e.id,{lock:{...e.lock,lastActivity:now()}});closeDlg()},'Comment added')},
+  qual:async(f)=>{const e=S.enq.get(f.dataset.id);const q={...(e.qual||{})};for(const[k]of QITEMS)q[k]=$('#q_'+k).checked;q.margin=v('q_margin');q.notes=v('q_notes');q.score=QITEMS.filter(([k])=>q[k]).length*20;
+    await guard(()=>patch('enquiries',e.id,{qual:q,value:num(v('q_value')),currency:v('q_cur'),qualAt:e.qualAt||now(),status:['New','In contact'].includes(e.status)?'Qualifying':e.status,lock:{...e.lock,lastActivity:now()}},audit('Qualification saved',`Score ${q.score}%, value ${v('q_value')} ${v('q_cur')}`)),'Qualification saved')},
+  bidReq:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('br_n')){toast('Add a justification.');return}const tier=approverTier(e);
+    await guard(async()=>{await patch('enquiries',e.id,{bid:{decision:f.dataset.v,tier,status:'pending',requestedBy:S.me,at:now(),note:v('br_n')},prevStatus:e.status,status:'Bid decision pending',qualAt:e.qualAt||now()},audit('Bid decision requested',`${f.dataset.v} → ${tierLabel[tier]}`));closeDlg()},'Sent for approval')},
+  bidAns:async(f)=>{const e=S.enq.get(f.dataset.id),ok=f.dataset.v==='approved';if(!ok&&!v('ba_n')){toast('Give a reason.');return}
+    if(!canTier(e.bid.tier)){toast('This needs the '+tierLabel[e.bid.tier]+'.');return}
+    await guard(async()=>{const bid={...e.bid,status:f.dataset.v,by:S.me,decidedAt:now(),answer:v('ba_n')};const p={bid};
+      if(ok&&bid.decision==='No-bid'){Object.assign(p,{status:'Failed',failedAt:now(),close:{status:'approved',reason:'No-bid decision',comment:v('ba_n')||e.bid.note,by:e.bid.requestedBy,at:now(),reviewedBy:S.me},lock:{...e.lock,active:false,released:now(),releaseReason:'No-bid decision'}})}
+      else if(!ok)p.status=e.prevStatus&&e.prevStatus!=='Bid decision pending'?e.prevStatus:'Qualifying';
+      await patch('enquiries',e.id,p,audit(`Bid decision ${ok?'approved':'sent back'}`,`${bid.decision}${v('ba_n')?' · '+v('ba_n'):''}`));closeDlg()},'Decision recorded')},
+  closeReq:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('cl_r')||!v('cl_m')){toast('Choose a reason code and add a comment.');return}
+    if(v('cl_r')==='Lost to competitor'&&!v('cl_c')){toast('Name the competitor.');return}
+    const close={status:'pending',reason:v('cl_r'),competitor:v('cl_c'),comment:v('cl_m'),by:S.me,at:now()};
+    await guard(async()=>{await patch('enquiries',e.id,{close},audit('Closure as failed requested',`${close.reason}${close.competitor?' ('+close.competitor+')':''}`));closeDlg()},isMgr()?'Request recorded. Confirm it in the banner.':'Sent to the BD manager for review')},
+  closeAns:async(f)=>{const e=S.enq.get(f.dataset.id),ok=f.dataset.v==='approved';
+    await guard(async()=>{const close={...e.close,status:ok?'approved':'rejected',reviewedBy:S.me,reviewedAt:now(),review:v('ca_n')};const p={close};if(ok)Object.assign(p,{prevStatus:e.status,status:'Failed',failedAt:now(),lock:{...e.lock,active:false,released:now(),releaseReason:'Closed as failed: '+e.close.reason}});
+      await patch('enquiries',e.id,p,[audit(ok?'Closed as failed':'Failed closure rejected',`${e.close.reason}${v('ca_n')?' · '+v('ca_n'):''}`),...(ok?[audit('Lock released','Account available again (BR-11)')]:[])]);closeDlg()},ok?'Closed as failed. Lock released.':'Kept open')},
+  transfer:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('tr_u')||!v('tr_r')){toast('Choose the new owner and give a reason.');return}
+    await guard(async()=>{const L={...e.lock,owner:v('tr_u'),lastActivity:now(),transfers:[...(e.lock.transfers||[]),{from:e.owner,to:v('tr_u'),by:S.me,at:now(),reason:v('tr_r')}]};await patch('enquiries',e.id,{owner:v('tr_u'),lock:L},audit('Lock transferred',v('tr_r')));closeDlg()},'Lock transferred')},
+  reassign:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('ra_u')||!v('ra_r')){toast('Choose an owner and give a reason.');return}
+    const a=S.acc.get(e.accountId)||{},p=S.con.get(e.pocId)||{};const r=dupCheck({accId:e.accountId,name:a.name,site:a.site,ntn:a.ntn,domain:a.domain,pocEmail:p.email,pocMobile:p.mobile,service:e.serviceLine,exclude:e.id});
+    if(r.block.length){toast('Another enquiry now holds this lock: '+r.block[0].e.no,6000);return}
+    await guard(async()=>{const st=e.firstContactAt?'In contact':'New';await patch('enquiries',e.id,{owner:v('ra_u'),status:st,queue:null,lock:{id:rid(),owner:v('ra_u'),start:now(),lastActivity:now(),active:true,extensions:[],transfers:[],previous:e.lock}},audit('Reassigned from BD manager queue',v('ra_r')));closeDlg()},'Reassigned and locked')},
+  extend:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('ex_r')){toast('A written reason is required.');return}const days=Math.max(1,Math.round(num(v('ex_d'))));
+    await guard(async()=>{await patch('enquiries',e.id,{lock:{...e.lock,extensions:[...(e.lock.extensions||[]),{days,by:S.me,at:now(),reason:v('ex_r')}]}},audit('Lock extended',`+${days} days · ${v('ex_r')}`));closeDlg()},'Lock extended')},
+  dispute:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('dp_c')){toast('Describe your claim.');return}const segs=mySegs();const cross=!!(segs.length&&e.sector&&!segs.includes(e.sector));
+    await guard(async()=>{await patch('enquiries',e.id,{disputes:[...(e.disputes||[]),{id:rid(),by:S.me,at:now(),claim:v('dp_c'),status:'open',crossSegment:cross}]},audit('Lock dispute raised',v('dp_c')));closeDlg()},'Dispute sent to the BD manager')},
+  disputeAns:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('da_n')){toast('Add a decision note.');return}const up=f.dataset.v==='upheld';
+    await guard(async()=>{const ds=(e.disputes||[]).map(d=>d.id===f.dataset.d?{...d,status:f.dataset.v,decidedBy:S.me,decidedAt:now(),note:v('da_n')}:d);const d=ds.find(x=>x.id===f.dataset.d);const p={disputes:ds};
+      if(up)Object.assign(p,{owner:d.by,lock:{...e.lock,owner:d.by,lastActivity:now(),transfers:[...(e.lock.transfers||[]),{from:e.owner,to:d.by,by:S.me,at:now(),reason:'Dispute upheld: '+v('da_n')}]}});
+      await patch('enquiries',e.id,p,audit('Lock dispute '+(up?'upheld, lock transferred':'rejected'),v('da_n')));closeDlg()},'Decision recorded')},
+  convert:async(f)=>{const e=S.enq.get(f.dataset.id);
+    await guard(async()=>{const no=await nextNo('PRP'),id=rid(),acts=actsOf(e);
+      await put('proposals',id,{id,no,enquiryId:e.id,enquiryNo:e.no,accountId:e.accountId,pocId:e.pocId,contactIds:[...S.con.values()].filter(x=>x.accountId===e.accountId).map(x=>x.id),serviceLine:e.serviceLine,value:e.value,currency:e.currency,owner:e.owner,attachments:[...(e.attachments||[]),...acts.flatMap(a=>a.attachments||[])],activityIds:acts.map(a=>a.id),moms:acts.filter(a=>a.type==='MoM').map(a=>({date:a.date,summary:a.summary})),qual:e.qual||{},note:v('cv_n'),status:'Handover pending',createdAt:now(),createdBy:S.me});
+      await patch('enquiries',e.id,{status:'Converted to proposal',prevStatus:e.status,convertedAt:now(),proposalId:id,proposalNo:no,handover:{status:'pending',at:now(),note:v('cv_n')},lock:{...e.lock,phase:'opportunity'}},audit('Converted to proposal',`${no}${v('cv_n')?' · '+v('cv_n'):''}`));closeDlg()},'Converted. The Proposal team has been notified in the app.')},
+  handover:async(f)=>{const e=S.enq.get(f.dataset.id),acc=f.dataset.v==='accept';if(!acc&&!v('ho_n')){toast('Give a reason for return.');return}
+    await guard(async()=>{const h={...e.handover,status:acc?'accepted':'returned',by:S.me,decidedAt:now(),reason:v('ho_n')};const p={handover:h};
+      if(!acc)Object.assign(p,{status:'Qualifying',bid:{...e.bid,status:'rejected',answer:'Handover returned: '+v('ho_n')}});
+      if(e.proposalId)await patch('proposals',e.proposalId,{status:acc?'Accepted':'Returned',decidedBy:S.me,decidedAt:now(),reason:v('ho_n')});
+      await patch('enquiries',e.id,p,audit('Handover '+(acc?'accepted':'returned'),v('ho_n')));closeDlg()},acc?'Handover accepted':'Handover returned to the owner')},
+  changePoc:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('cp_c')||!v('cp_r')){toast('Choose a contact and give a reason.');return}
+    await guard(async()=>{await patch('enquiries',e.id,{pocId:v('cp_c'),pocHistory:[...(e.pocHistory||[]),{from:e.pocId,to:v('cp_c'),by:S.me,at:now(),reason:v('cp_r')}]},audit('Primary POC changed',v('cp_r')));closeDlg()},'Primary POC changed')},
+  contact:async(f)=>{if(!v('c_n')){toast('Add a name.');return}const id=f.dataset.id||rid(),cur=S.con.get(id);
+    const d={id,accountId:f.dataset.acc,name:v('c_n'),designation:v('c_d'),department:v('c_dep'),email:v('c_e'),mobile:v('c_m'),role:v('c_r'),active:$('#c_act')?$('#c_act').checked:true,primary:cur?.primary||false,createdAt:cur?.createdAt||now(),createdBy:cur?.createdBy||S.me,updatedAt:now(),updatedBy:S.me};
+    await guard(async()=>{await put('contacts',id,d);const a=S.acc.get(f.dataset.acc);if(a)await patch('accounts',a.id,{},audit(cur?'Contact updated':'Contact added',d.name));closeDlg()},'Contact saved')},
+  editAcc:async(f)=>{if(!v('ea_n')){toast('Add the legal name.');return}const id=f.dataset.id||rid(),cur=S.acc.get(id);
+    const d={name:v('ea_n'),site:v('ea_s'),ntn:v('ea_ntn'),sector:v('ea_sec'),country:v('ea_c'),region:v('ea_r'),domain:dom(v('ea_d')),confidential:$('#ea_cf').checked};
+    if($('#ea_k')){d.keyAccount=$('#ea_k').checked;d.accountManager=v('ea_am')}
+    if(!cur){const r=dupCheck({name:d.name,site:d.site,ntn:d.ntn,domain:d.domain});const ex=[...S.acc.values()].find(a=>sim(a.name,d.name)>=.88&&(!d.site||!a.site||sim(a.site,d.site)>=.75)||(d.ntn&&a.ntn===d.ntn));if(ex){toast('A matching account exists: '+ex.name,6000);return}}
+    await guard(async()=>{if(cur){const ch=Object.keys(d).filter(k=>String(d[k]??'')!==String(cur[k]??''));await patch('accounts',id,d,audit('Account updated',ch.join(', ')))}else await put('accounts',id,{id,...d,keyAccount:d.keyAccount||false,accountManager:d.accountManager||'',allowed:[],createdAt:now(),createdBy:S.me,audit:[audit('Account created')]});closeDlg();if(!cur)location.hash='#a-'+id},'Account saved')},
+  editEnq:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('ee_d')){toast('Description is mandatory.');return}
+    const d={description:v('ee_d'),region:v('ee_rg'),decisionDate:v('ee_dd'),ref:v('ee_ref'),confidential:$('#ee_cf').checked};const ch=Object.keys(d).filter(k=>String(d[k]??'')!==String(e[k]??''));
+    await guard(async()=>{await patch('enquiries',e.id,d,audit('Enquiry edited',ch.join(', ')));closeDlg()},'Saved')},
+  docs:async(f)=>{const e=S.enq.get(f.dataset.id);const files=await uploadFiles($('#d_files').files);if(!files.length)return;await guard(()=>patch('enquiries',e.id,{attachments:[...(e.attachments||[]),...files]},audit('Documents uploaded',files.map(x=>x.name).join(', '))),'Uploaded')},
+  tag:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('t_user'))return;await guard(()=>patch('enquiries',e.id,{tech:[...(e.tech||[]),v('t_user')]},audit('Technical contributor tagged',nm(v('t_user')))),'Tagged')},
+  allow:async(f)=>{const e=S.enq.get(f.dataset.id);if(!v('al_user'))return;await guard(()=>patch('enquiries',e.id,{allowed:[...(e.allowed||[]),v('al_user')]},audit('Named user added',nm(v('al_user')))),'Added')},
+  settings:async()=>{
+    const c={...cfg()};for(const k of['warnDays','releaseDays','maxLockDays','extDays','lockNearDays','disputeDays','firstContactDays','escalateDays','handoverDays','bidReminderDays','bdLimit','evpLimit','sarToPkr','leadFirstDays','leadEscalateDays','leadStaleDays'])c[k]=num(v('s_'+k));
+    c.lockScope=v('s_lockScope');for(const k of['serviceLines','sources','sectors','regions','reasons','leadSources','dropReasons']){const L=lines($('#s_'+k).value.replace(/,/g,'\u0001')).map(s=>s.replace(/\u0001/g,','));if(L.length)c[k]=L}
+    if(c.warnDays>=c.releaseDays){toast('The warning must come before the release.');return}
+    await saveCfg(c,'Settings changed');},
+  role:async()=>{const u=v('r_u');if(!u){toast('Pick a colleague from the search.');return}const segs=$$('#r_seg option').filter(o=>o.selected).map(o=>o.value);
+    const R={...S.roles,[u]:{role:v('r_role'),segments:segs,at:now(),by:S.me}};await guard(()=>S.db.doc('config/roles').set({members:R,audit:[...(S.rolesAudit||[]),audit('Role set',nm(u)+' → '+ROLES[v('r_role')])]}),'Role saved')},
+  route:async()=>{const c={...cfg(),routing:[...(cfg().routing||[]),{sector:v('ro_sec'),region:v('ro_rg'),uid:v('ro_u')}]};await saveCfg(c,'Routing rule added')},
+  capture:async()=>{
+    const c=readCap(),rows=c.rows.filter(r=>!r.removed&&(r.company||r.contact||r.need));
+    if(!c.place||!c.date){toast('Say where and when the visit was.');return}
+    if(!rows.length){toast('Add at least one lead.');return}
+    for(const r of rows){const miss=[];if(!r.company)miss.push('company');if(!r.contact)miss.push('contact name');if(!r.phone&&!r.email)miss.push('phone or email');if(!r.need)miss.push('what they need');if(!r.next)miss.push('follow-up date');if(miss.length){toast(`Lead ${c.rows.indexOf(r)+1}: add ${miss.join(', ')}`,5000);return}}
+    const btn=$('#saveCap');btn.disabled=true;btn.textContent='Saving…';
+    const visitId=c.visitId||(c.visitId=rid()),made=[];
+    await guard(async()=>{
+      for(const r of rows){const i=c.rows.indexOf(r);const files=await uploadFiles($('#c'+i+'_card')?.files);const no=await nextNo('LEAD'),id=rid(),owner=r.owner||S.me;
+        const acc=[...S.acc.values()].find(a=>sim(a.name,r.company)>=.9);
+        await put('leads',id,{id,no,visitId,place:c.place,visitDate:c.date,withWho:c.with,source:c.source,company:r.company,accountId:acc?.id||'',contact:r.contact,designation:r.designation,phone:r.phone,email:r.email,need:r.need,serviceLine:r.service,priority:r.priority,value:num(r.value),nextDate:r.next,owner,capturedBy:S.me,capturedAt:now(),status:'New',followups:[],attachments:files,
+          audit:[audit('Lead captured',`${c.place} · ${c.date}`),...(owner!==S.me?[audit('Passed for follow-up',nm(owner))]:[])]});
+        made.push(id);r.removed=true;await sleep(100)}
+      S.cap=null;location.hash=made.length===1?'#l-'+made[0]:'#leads';toast(`${made.length} lead${made.length>1?'s':''} saved. Follow-ups are now tracked.`);
+    });
+    if(S.cap&&$('#saveCap')){btn.disabled=false;capCount()}
+  },
+  followup:async(f)=>{const l=S.lead.get(f.dataset.id);if(!v('fu_n')||!v('fu_x')){toast('Say what happened and set the next follow-up date.');return}
+    if(pday(v('fu_x'))<pday(today())){toast('The next follow-up date cannot be in the past.');return}
+    await guard(async()=>{await patch('leads',l.id,{followups:[...(l.followups||[]),{type:v('fu_t'),date:pday(v('fu_d'))||now(),note:v('fu_n'),next:v('fu_x'),by:S.me,at:now()}],nextDate:v('fu_x'),status:'Following up',firstFollowAt:l.firstFollowAt||now()},audit('Follow-up logged',v('fu_t')+' · next '+v('fu_x')));closeDlg()},'Follow-up saved')},
+  passLead:async(f)=>{const l=S.lead.get(f.dataset.id);if(!v('pl_u')||!v('pl_r')||!v('pl_d')){toast('Choose a colleague and a date, and add a note.');return}
+    await guard(async()=>{await patch('leads',l.id,{owner:v('pl_u'),nextDate:v('pl_d'),passedAt:now(),passedBy:S.me},audit('Passed for follow-up',`${nm(l.owner)} → ${nm(v('pl_u'))} · ${v('pl_r')}`));closeDlg()},'Lead passed on')},
+  dropLead:async(f)=>{const l=S.lead.get(f.dataset.id);if(!v('dl_r')||!v('dl_c')){toast('Choose a reason and add a comment.');return}const mg=isMgr();
+    await guard(async()=>{await patch('leads',l.id,{drop:{reason:v('dl_r'),comment:v('dl_c'),by:S.me,at:now(),...(mg?{reviewedBy:S.me}:{})},prevStatus:l.status,status:mg?'Dropped':'Drop requested',...(mg?{closedAt:now()}:{})},audit(mg?'Lead closed':'Lead closure requested',v('dl_r')+' · '+v('dl_c')));closeDlg()},mg?'Lead closed':'Sent to the BD manager')},
+  dropAns:async(f)=>{const l=S.lead.get(f.dataset.id),ok=f.dataset.v==='approved';
+    await guard(async()=>{const p={drop:{...l.drop,reviewedBy:S.me,reviewedAt:now(),review:v('da2_n')}};
+      if(ok)Object.assign(p,{status:'Dropped',closedAt:now()});else Object.assign(p,{status:l.prevStatus&&l.prevStatus!=='Drop requested'?l.prevStatus:'Following up',nextDate:v('da2_x')||addWd(2)});
+      await patch('leads',l.id,p,audit(ok?'Lead closure confirmed':'Lead closure rejected',v('da2_n')));closeDlg()},ok?'Lead closed':'Lead kept open')},
+  impParse:()=>{S.impText=$('#imp_t').value;S.imp={rows:parseRows(S.impText)};render(true)}
+};
+async function saveCfg(c,what){const{audit:_a,...rest}=c;await guard(()=>S.db.doc('config/settings').set({...rest,audit:[...(S.cfgAudit||[]),audit(what)]}),'Settings saved')}
+
+/* ---------- click actions ---------- */
+const A={
+  closeDlg:()=>closeDlg(),askYes:()=>{const f=askFn;askFn=null;closeDlg();f?.()},
+  activity:d=>openDlg('activity',d.id),comment:d=>openDlg('comment',d.act),closeReq:d=>openDlg('closeReq',d.id),transfer:d=>openDlg('transfer',d.id),extend:d=>openDlg('extend',d.id),
+  dispute:d=>openDlg('dispute',d.id),reassign:d=>openDlg('reassign',d.id),convert:d=>openDlg('convert',d.id),changePoc:d=>openDlg('changePoc',d.id),editEnq:d=>openDlg('editEnq',d.id),
+  bidReq:d=>{readQualSilently();openDlg('bidReq',{id:d.id,v:d.v})},bidAns:d=>openDlg('bidAns',{id:d.id,v:d.v}),closeAns:d=>openDlg('closeAns',{id:d.id,v:d.v}),handover:d=>openDlg('handover',{id:d.id,v:d.v}),disputeAns:d=>openDlg('disputeAns',{id:d.id,d:d.d,v:d.v}),
+  contact:d=>openDlg('contact',{acc:d.acc,id:d.id}),editAcc:d=>openDlg('editAcc',d.id),newAcc:()=>openDlg('editAcc',''),
+  tab:(d,el,ev)=>{ev.preventDefault();S.tab.e=d.v;render(true)},
+  ef:(d,el,ev)=>{ev.preventDefault();S.tab.ef={...(S.tab.ef||{}),[d.k]:d.v};render(true)},
+  clearAcc:()=>{readNew();S.draft.accId='';S.draft.pocId='';render(true)},
+  clearDraft:()=>ask('Clear everything typed in this form?',()=>{S.draft={};render(true)},'Clear'),
+  pickAcc:d=>{readNew();S.draft.accId=d.id;S.draft.pocId='';const a=S.acc.get(d.id);if(a?.region)S.draft.region=S.draft.region||a.region;render(true)},
+  newFor:(d)=>{S.draft={accId:d.id}},
+  parseMail:()=>{readNew();const t=S.draft.paste||'';const fm=t.match(/^from:\s*(.*)$/im)?.[1]||'';const em=(fm.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||t.match(/[\w.+-]+@[\w-]+\.[\w.-]+/)||[''])[0];const name=fm.replace(/<.*>/,'').replace(em,'').replace(/["']/g,'').trim();const subj=t.match(/^subject:\s*(.*)$/im)?.[1]||'';const body=t.replace(/^(from|to|cc|sent|date|subject):.*$/gim,'').trim();
+    const d=S.draft;if(em){d.pemail=d.pemail||em;d.domain=d.domain||dom(em);const ac=!d.accId&&[...S.acc.values()].find(a=>dom(a.domain)&&dom(a.domain)===dom(em));if(ac)d.accId=ac.id;const ct=[...S.con.values()].find(c=>c.email&&c.email.toLowerCase()===em.toLowerCase());if(ct&&d.accId===ct.accountId)d.pocId=ct.id}
+    if(name)d.pname=d.pname||name;d.desc=d.desc||[subj,body.slice(0,1500)].filter(Boolean).join('\n\n');d.source=d.source||'Email';render(true);toast('Form filled from the email. Check each field.')},
+  actDone:async d=>{const a=S.act.get(d.act);await guard(()=>patch('activities',a.id,{actions:(a.actions||[]).map(x=>x.id===d.x?{...x,status:'done',doneAt:now(),doneBy:S.me}:x)}),'Marked done')},
+  untag:d=>{const e=S.enq.get(d.id);guard(()=>patch('enquiries',e.id,{tech:(e.tech||[]).filter(u=>u!==d.u)},audit('Technical contributor removed',nm(d.u))))},
+  pickUser:d=>{$('#r_u').value=d.u;$('#r_q').value=d.n;S.names[d.u]=d.n;$('#rSug').innerHTML=''},
+  roleDel:d=>ask('Remove this person from the role list? They will work as an Enquiry Owner.',async()=>{const R={...S.roles};delete R[d.u];await guard(()=>S.db.doc('config/roles').set({members:R,audit:[...(S.rolesAudit||[]),audit('Role removed',nm(d.u))]}),'Removed')},'Remove'),
+  routeDel:d=>{const c={...cfg(),routing:(cfg().routing||[]).filter((_,i)=>i!==+d.i)};saveCfg(c,'Routing rule removed')},
+  impRun:async()=>{const rows=S.imp.rows.filter((r,i)=>$('#imp_'+i)?.checked&&!r.err);if(!rows.length){toast('Tick at least one row.');return}
+    ask(`Import ${rows.length} rows into the shared database?`,async()=>{let n=0;const made={};
+      for(const r of rows){await guard(async()=>{let accId=r.match||made[norm(r.account)+'|'+norm(r.site)];
+        if(!accId){accId=rid();made[norm(r.account)+'|'+norm(r.site)]=accId;const cs=cfg().sectors.find(s=>s.toLowerCase()===String(r.sector||'').toLowerCase())||r.sector||'';await put('accounts',accId,{id:accId,name:r.account,site:r.site||'',ntn:r.ntn||'',sector:cs,country:/ksa|saudi/i.test(r.country||'')?'KSA':'Pakistan',region:r.region||'',domain:dom(r.domain||r.email),keyAccount:false,accountManager:'',confidential:false,allowed:[],createdAt:now(),createdBy:S.me,audit:[audit('Imported from Excel')]})}
+        if(r.contact){const id=rid();await put('contacts',id,{id,accountId:accId,name:r.contact,designation:r.designation||'',department:r.department||'',email:r.email||'',mobile:r.mobile||'',role:C_ROLES.find(x=>x.toLowerCase()===String(r.role||'').toLowerCase())||'Technical',primary:false,active:true,createdAt:now(),createdBy:S.me})}
+        n++});await sleep(120)}
+      S.imp=null;S.impText='';render(true);toast(`Imported ${n} rows`)},'Import')},
+  csv:d=>exportCsv(d.k),
+  lf:(d,el,ev)=>{ev.preventDefault();S.tab.lf=d.v;render(true)},
+  addLeadRow:()=>{const c=readCap();c.rows.push(blankLead());const i=c.rows.length-1;$('[data-a=addLeadRow]').closest('.row').insertAdjacentHTML('beforebegin',leadRow(c.rows[i],i,2));fillNames();$('#c'+i+'_company').focus();capCount()},
+  delLeadRow:d=>{const c=readCap();c.rows[+d.i].removed=true;$('#c'+d.i+'_company').closest('fieldset').hidden=true;capCount()},
+  followup:d=>openDlg('followup',d.id),passLead:d=>openDlg('passLead',d.id),dropLead:d=>openDlg('dropLead',d.id),dropAns:d=>openDlg('dropAns',{id:d.id,v:d.v}),
+  convertLead:d=>{const l=S.lead.get(d.id),acc=l.accountId&&S.acc.get(l.accountId),srcs=cfg().sources;
+    S.draft={leadId:l.id,accId:acc?acc.id:'',accName:acc?'':l.company,pname:l.contact,pdes:l.designation,pemail:l.email,pmob:l.phone,domain:dom(l.email),service:l.serviceLine,source:srcs.includes(l.source)?l.source:'Site visit',
+      desc:l.need+((l.followups||[]).length?'\n\nFollow-ups:\n'+l.followups.map(x=>`${fmtD(x.date)} ${x.type}: ${x.note}`).join('\n'):''),value:l.value||'',rcv:l.visitDate||today(),ref:l.no};
+    if(acc){const ct=[...S.con.values()].find(x=>x.accountId===acc.id&&((l.email&&x.email?.toLowerCase()===l.email.toLowerCase())||(digits(l.phone).length>=7&&digits(x.mobile)===digits(l.phone))));if(ct)S.draft.pocId=ct.id}
+    location.hash='#new'}
+};
+function readQualSilently(){}
+
+/* ---------- CSV export ---------- */
+async function exportCsv(k){
+  const q=x=>{const s=String(x??'');return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const E=[...S.enq.values()].filter(full);let H=[],R=[];
+  if(k==='register'){H=['Enquiry','Received','Account','Site','Sector','Region','Service line','Source','Owner','Status','Value','Currency','Value PKR','Days since received','Days idle','First contact','Converted','Failure reason'];R=filtEnq().filter(full).map(e=>{const a=S.acc.get(e.accountId)||{};return[e.no,fmtD(e.receivedAt),a.name,a.site,e.sector,e.region,e.serviceLine,e.source,nm(e.owner),e.status,e.value,e.currency,Math.round(pkr(e)),dsince(e.receivedAt),e.lock?.active?lk(e).idle:'',fmtD(e.firstContactAt),fmtD(e.convertedAt),e.close?.reason||'']})}
+  if(k==='locks'){H=['Enquiry','Account','Service line','Owner','Since','Last activity','Days idle','Release in','Limit date','Extensions','Transfers'];R=E.filter(e=>e.lock?.active&&OPEN.includes(e.status)).map(e=>{const L=lk(e);return[e.no,S.acc.get(e.accountId)?.name,e.serviceLine,nm(e.owner),fmtD(e.lock.start),fmtD(e.lock.lastActivity),L.idle,Math.max(0,L.toRelease),fmtD(L.end),(e.lock.extensions||[]).length,(e.lock.transfers||[]).length]})}
+  if(k==='top'){H=['Enquiry','Account','Service line','Owner','Value PKR'];R=E.filter(e=>OPEN.includes(e.status)).sort((a,b)=>pkr(b)-pkr(a)).slice(0,10).map(e=>[e.no,S.acc.get(e.accountId)?.name,e.serviceLine,nm(e.owner),Math.round(pkr(e))])}
+  if(k==='fail'){H=['Enquiry','Account','Sector','Reason','Competitor','Comment','Value PKR','Closed'];R=E.filter(e=>e.status==='Failed').map(e=>[e.no,S.acc.get(e.accountId)?.name,e.sector,e.close?.reason,e.close?.competitor,e.close?.comment,Math.round(pkr(e)),fmtD(e.failedAt)])}
+  if(k==='funnel'){H=['Month','Received','Qualified','Converted','Failed or expired'];const d=new Date();for(let i=11;i>=0;i--){const a=new Date(d.getFullYear(),d.getMonth()-i,1).getTime(),b=new Date(d.getFullYear(),d.getMonth()-i+1,1).getTime(),inM=t=>t&&t>=a&&t<b;R.push([new Date(a).toLocaleDateString('en-GB',{month:'short',year:'numeric'}),E.filter(e=>inM(e.receivedAt)).length,E.filter(e=>inM(e.qualAt)).length,E.filter(e=>inM(e.convertedAt)).length,E.filter(e=>inM(e.failedAt)||inM(e.expiredAt)).length])}}
+  if(k==='activity'){H=['Date','Enquiry','Account','Type','By','Attendees','Summary','Next step'];R=[...S.act.values()].filter(a=>full(S.enq.get(a.enquiryId))).sort((a,b)=>b.date-a.date).map(a=>[fmtDT(a.date),S.enq.get(a.enquiryId)?.no,S.acc.get(a.accountId)?.name,a.type,nm(a.by),a.attendees,a.summary,a.next])}
+  if(k==='leads'){H=['Lead','Captured','Captured by','Where','Company','Contact','Phone','Email','Need','Service line','Priority','Owner','Next follow-up','Days overdue','Follow-ups','Status','Enquiry','Closure reason'];R=[...S.lead.values()].filter(leadSee).sort((a,b)=>b.capturedAt-a.capturedAt).map(l=>[l.no,fmtD(l.capturedAt),nm(l.capturedBy),l.place,l.company,l.contact,l.phone,l.email,l.need,l.serviceLine,l.priority,nm(l.owner),l.nextDate,Math.max(0,lOver(l)||0),(l.followups||[]).length,l.status,l.enquiryNo||'',l.drop?.reason||''])}
+  if(k==='audit'){H=['When','Record','Who','Action','Detail'];R=auditRows().map(r=>[fmtDT(r.at),r.ref,r.by==='system'?'System':nm(r.by),r.action,r.detail])}
+  const csv='﻿'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n');const fn=`olive-crm-${k}-${today()}.csv`;
+  if(S.dl){try{await S.dl.save({filename:fn,data:csv});return}catch(err){if(err?.name==='AbortError'||/declin|cancel/i.test(err?.message||''))return}}
+  try{await navigator.clipboard.writeText(csv);toast('Copied as CSV. Paste into Excel.')}catch{toast('Export is not available in this view.')}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-a]');
+  if(b&&A[b.dataset.a]){if(b.tagName==='BUTTON'&&b.type!=='submit')ev.preventDefault();A[b.dataset.a](b.dataset,b,ev);return}
+  const tr=ev.target.closest('tr[data-go]');if(tr&&!ev.target.closest('a,button,input')){location.hash=tr.dataset.go}
+  if(ev.target.closest('nav.side a'))document.body.classList.remove('navopen');
+});
+document.addEventListener('submit',ev=>{const f=ev.target.closest('form[data-f]');if(!f)return;ev.preventDefault();F[f.dataset.f]?.(f)});
+$('#searchForm').addEventListener('submit',ev=>{ev.preventDefault();S.q=$('#q').value;if(location.hash==='#search')render(true);else location.hash='#search'});
+$('#menuBtn').addEventListener('click',()=>document.body.classList.toggle('navopen'));
+let dt;
+document.addEventListener('input',ev=>{
+  const t=ev.target;
+  if(t.closest('#fNew')){readNew();clearTimeout(dt);dt=setTimeout(dupLive,200);
+    if(t.id==='n_acc'){const q=t.value.trim();const box=$('#accSug');box.innerHTML=q.length<2?'':(()=>{const m=[...S.acc.values()].filter(accFull).map(a=>({a,s:Math.max(sim(q,a.name),(a.name.toLowerCase().includes(q.toLowerCase())?.95:0))})).filter(x=>x.s>=.6).sort((x,y)=>y.s-x.s).slice(0,6);return m.length?`<div class="sug">${m.map(({a})=>`<button type="button" data-a="pickAcc" data-id="${esc(a.id)}">${esc(a.name)}${a.site?' · '+esc(a.site):''} <span class="small muted">${esc(a.sector||'')}</span></button>`).join('')}</div>`:''})()}
+    if(t.id==='n_poc'){S.draft.pocId=t.value;$('#newPoc').hidden=!!t.value}
+  }
+  if(t.closest('#fCap')){readCap();const m=t.id.match(/^c(\d+)_company$/);if(m){clearTimeout(dt);dt=setTimeout(()=>{const i=+m[1],e=lockHint(t.value.trim());const h=$('#c'+i+'_hint');if(h)h.innerHTML=hintHtml(e);
+    if(e&&e.owner!==S.me){const sel=$('#c'+i+'_owner');if(sel&&!sel.value&&[...sel.options].some(o=>o.value===e.owner)){sel.value=e.owner;S.cap.rows[i].owner=e.owner}}fillNames()},250)}}
+  const fm=t.closest('form[data-f]');
+  if(fm?.dataset.f==='ef'){const m={ef_t:'t',ef_st:'st',ef_sl:'sl',ef_sec:'sec',ef_rg:'rg',ef_ow:'ow'};S.tab.ef={...(S.tab.ef||{}),[m[t.id]]:t.value};clearTimeout(dt);dt=setTimeout(()=>{const pos=t.selectionStart;render(true);const n=$('#'+t.id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch{}}},t.tagName==='SELECT'?0:300)}
+  if(fm?.dataset.f==='at'){S.tab.at=t.value;clearTimeout(dt);dt=setTimeout(()=>{render(true);const n=$('#at_t');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}
+  if(fm?.dataset.f==='au'){S.tab.au=t.value;clearTimeout(dt);dt=setTimeout(()=>{render(true);const n=$('#au_t');n.focus();n.setSelectionRange(n.value.length,n.value.length)},300)}
+});
+document.addEventListener('change',async ev=>{
+  if(ev.target.id==='n_poc'){S.draft.pocId=ev.target.value;$('#newPoc').hidden=!!ev.target.value;dupLive()}
+  if(ev.target.closest('#fNew'))readNew();
+  if(ev.target.closest('#fCap'))readCap();
+  if(ev.target.id==='imp_file'){const f=ev.target.files[0];if(f){S.impText=await f.text();S.imp={rows:parseRows(S.impText)};render(true)}}
+});
+document.addEventListener('focusout',()=>{setTimeout(()=>{if(S.pend&&!dlg.open&&!$('#view').contains(document.activeElement))render(true)},50)});
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#e-')&&render.lastId!==location.hash){S.tab.e='timeline'}render.lastId=location.hash;closeDlg&&dlg.open&&closeDlg();render(true);window.scrollTo(0,0)});
+
+/* ---------- boot ---------- */
+async function start(saved){
+  if(saved?.draft)S.draft=saved.draft;
+  if(saved?.cap)S.cap=saved.cap;
+  self.claude?.hot?.snapshot?.(()=>({draft:(location.hash==='#new'&&readNew(),S.draft),cap:(location.hash==='#capture'&&readCap(),S.cap)}));
+  const C=self.claude;if(!C?.use){S.err='The shared database is not available here';render(true);return}
+  const[db,user,assets,dl]=await Promise.all([C.use('db'),C.use('user'),C.use('assets').catch(()=>null),C.use('downloads').catch(()=>null)]);
+  if(!db){S.err='Sign in to use the CRM';render(true);return}
+  Object.assign(S,{db,user,assets,dl});
+  if(user){S.me=await user.id();S.owner=!!(await user.isOwner());S.admin=!!(await user.canEdit());const w=await user.can?.('data.write');S.canWrite=w!==false;if(S.owner)S.ownerId=S.me;
+    try{const p=await user.me();if(p?.name)S.names[S.me]=p.name}catch{}}
+  const timer=setTimeout(()=>{if(!ready()){S.err='The database cannot be reached yet. It may be out of date.';render(true)}},10000);
+  const sub=(path,key,fn)=>db.collection(path).onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)S.loaded.add(key);if(ready()){clearTimeout(timer);if(S.err.startsWith('The database'))S.err=''}schedule()},err=>{console.error(path,err);S.loaded.add(key);S.err=err.code==='revoked'?'Access to the database ended':'';schedule()});
+  const toMap=s=>new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));
+  sub('accounts','acc',s=>S.acc=toMap(s));
+  sub('contacts','con',s=>S.con=toMap(s));
+  sub('enquiries','enq',s=>S.enq=toMap(s));
+  sub('activities','act',s=>S.act=toMap(s));
+  sub('proposals','prp',s=>S.prp=toMap(s));
+  sub('leads','lead',s=>S.lead=toMap(s));
+  db.collection('config').onSnapshot(s=>{for(const d of s.docs){const x=d.data();if(d.id==='settings'){const{audit:au,...rest}=x;S.cfg={...DEF,...rest};S.cfgAudit=au||[]}if(d.id==='roles'){S.roles=x.members||{};S.rolesAudit=x.audit||[];if(S.ownerId===undefined){}}}
+    if(!S.ownerId){/* owner id unknown to others: fall back to roles only */}
+    if(!s.metadata.fromCache)S.loaded.add('cfg');schedule()},err=>{console.error(err);S.loaded.add('cfg');schedule()});
+  setInterval(()=>{sweep();schedule()},30*60*1000);
+}
+let sch,swept=false;
+function schedule(){clearTimeout(sch);sch=setTimeout(()=>{render();if(ready()&&!swept){swept=true;sweep()}},60)}
+render(true);
+const boot=()=>self.claude?.hot?.ready?self.claude.hot.ready(start):start(self.claude?.hot?.data??{});
+boot();
+}
+</script>
+</body>
+</html>
